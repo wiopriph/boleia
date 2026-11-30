@@ -1,29 +1,20 @@
-// Writes app/assets/illustrations/hero-scene.svg, the road scene of the home page.
-// A port of the mobile app's painter (boleia_app, lib/ui/illustrations/hero_illustration.dart, scene
-// "search"): same shapes in the same order. Colors are CSS variables, set in Home/HeroScene.vue.
-// Units are the painter's: x from the left of the 393-wide scene, y down from the road baseline.
-// Run: node scripts/build-hero-scene.mjs
-import { writeFileSync } from 'node:fs';
+// Parts of the Boleia illustrations: the mobile app's road scene (boleia_app,
+// lib/ui/illustrations/hero_illustration.dart) taken apart, so that every scene is built from the
+// same pieces. Units are the painter's: x from the left of a 393-wide scene, y down from the road
+// baseline. Colors are the variables of app/assets/css/scene.css. Ids start with the scene's name,
+// so two scenes can share a page.
 
+export const SCENE_WIDTH = 393;
+export const SKYLINE = 128;
+export const ROAD_TOP = -20;
+export const ROAD_BOTTOM = 8;
 
-const SCENE_WIDTH = 393;
-const SKYLINE = 128;
-// the part of the scene that sets the scale: everything outside it is drawn but may be cropped
-const VIEW_TOP = -150;
-const VIEW_BOTTOM = 110;
-
-// the landscape repeats to both sides so that the scene fills any screen width
+// the landscape repeats to both sides so that a scene fills any screen width
 const TILE_WIDTH = 520;
 const TILE_MIRROR_AXIS = 400;
-const TILES = [-2, -1, 0, 1, 2];
-const LEFT = -1104;
-const RIGHT = 1512;
-const DEPTH = 400;
-
-const ROAD_TOP = -20;
-const ROAD_BOTTOM = 8;
-const VAN_X = 44;
-const CAR_X = 218;
+const TILE_START = -60;
+const TILE_END = 460;
+const DASH_STEP = 24;
 
 // (x, height as a fraction of the skyline, corner radius)
 const MESA_RIDGE = [
@@ -39,44 +30,35 @@ const SHRUBS = [[30, 24, 1], [178, 20, 0.8], [312, 27, 1.1]];
 // (x, y, height, is mirrored)
 const NEAR_BAOBABS = [[22, -36, 70, true], [358, -27, 100, false]];
 const FAR_BAOBAB = [300, -0.35 * SKYLINE + 2, 26];
-// (left x, bottom y, width): the first two are the painter's, the rest fill wide screens
-const CLOUDS = [
-  [-55, -192, 180], [291, -140, 150], [-330, -150, 130], [-610, -205, 170], [-900, -165, 140],
-  [575, -200, 170], [800, -150, 120], [1080, -185, 160], [1350, -155, 130],
-];
-// (x, y, radius, opacity), night only
-const STARS = [
-  [16, -199, 1, 0.6], [373, -209, 1, 0.6], [110, -136, 0.8, 0.5], [314, -133, 0.9, 0.55], [205, -248, 1.1, 0.7], [62, -282, 0.8, 0.5],
-  [338, -292, 0.9, 0.6], [-90, -230, 1.2, 0.8], [-170, -150, 0.8, 0.5], [-250, -285, 0.9, 0.6], [-345, -215, 0.7, 0.45],
-  [-440, -140, 1, 0.7], [-520, -262, 0.9, 0.55], [-640, -180, 0.8, 0.5], [-760, -240, 1.1, 0.7], [-880, -150, 0.7, 0.45],
-  [-1010, -275, 0.9, 0.6], [470, -165, 0.9, 0.55], [545, -270, 1, 0.7], [660, -215, 0.8, 0.5],
-  [760, -290, 0.7, 0.45], [880, -160, 1.1, 0.7], [990, -245, 0.9, 0.6], [1120, -185, 0.8, 0.5], [1260, -280, 1, 0.6],
-];
 
-function num(value) {
+export function num(value) {
   return String(Math.round(value * 100) / 100);
 }
 
-function paint(name) {
-  return `style="fill:var(--hero-${name})"`;
+export function paint(name) {
+  return `style="fill:var(--scene-${name})"`;
 }
 
-function rect(left, top, right, bottom, color, radius = 0) {
+export function rect(left, top, right, bottom, color, radius = 0) {
   const corner = radius ? ` rx="${num(radius)}"` : '';
 
   return `<rect x="${num(left)}" y="${num(top)}" width="${num(right - left)}" height="${num(bottom - top)}"${corner} ${paint(color)}/>`;
 }
 
-function circle(centerX, centerY, radius, color) {
+export function circle(centerX, centerY, radius, color) {
   return `<circle cx="${num(centerX)}" cy="${num(centerY)}" r="${num(radius)}" ${paint(color)}/>`;
 }
 
-function path(data, color) {
+export function path(data, color) {
   return `<path d="${data}" ${paint(color)}/>`;
 }
 
+export function stroke(data, color, width) {
+  return `<path d="${data}" style="fill:none;stroke:var(--scene-${color});stroke-width:${width};stroke-linecap:round;stroke-linejoin:round"/>`;
+}
+
 // closed polygon with each corner rounded by its own radius
-function roundedPolygon(points, radii) {
+export function roundedPolygon(points, radii) {
   let data = '';
 
   points.forEach((current, index) => {
@@ -92,6 +74,10 @@ function roundedPolygon(points, radii) {
   });
 
   return `${data}Z`;
+}
+
+function roundedRectPath(left, top, right, bottom, radius) {
+  return roundedPolygon([[left, top], [right, top], [right, bottom], [left, bottom]], [radius, radius, radius, radius]);
 }
 
 // Catmull-Rom spline through the points, as cubic segments after the first point
@@ -110,22 +96,15 @@ function spline(points) {
   return data;
 }
 
-// smooth ridge through the points, filled down to the floor
-function ridge(points, floor, color) {
-  const line = [[LEFT, points[0][1]], ...points, [RIGHT, points.at(-1)[1]]];
-
-  return path(`M${LEFT} ${num(floor)}L${LEFT} ${num(line[0][1])}${spline(line)}L${RIGHT} ${num(floor)}Z`, color);
-}
-
 // every second tile is mirrored: neighbours meet at the same point and the repeat is harder to see
 function tileX(tile, positionX) {
   return (tile % 2 === 0 ? positionX : TILE_MIRROR_AXIS - positionX) + tile * TILE_WIDTH;
 }
 
-function tiled(entries) {
+function tiled(entries, tiles) {
   const result = [];
 
-  for (const tile of TILES) {
+  for (const tile of tiles) {
     const placed = entries.map(([positionX, ...rest]) => [tileX(tile, positionX), ...rest]);
 
     for (const entry of tile % 2 === 0 ? placed : placed.reverse()) {
@@ -138,6 +117,22 @@ function tiled(entries) {
   return result;
 }
 
+// what a scene covers: the tiles of the landscape and its edges, the left one on a road dash
+export function extentOf(tiles) {
+  return {
+    tiles,
+    left: Math.floor((TILE_START + tiles[0] * TILE_WIDTH - 4) / DASH_STEP) * DASH_STEP,
+    right: TILE_END + tiles.at(-1) * TILE_WIDTH + 12,
+  };
+}
+
+// smooth ridge through the points, filled down to the floor
+function ridge(points, extent, floor, color) {
+  const line = [[extent.left, points[0][1]], ...points, [extent.right, points.at(-1)[1]]];
+
+  return path(`M${extent.left} ${num(floor)}L${extent.left} ${num(line[0][1])}${spline(line)}L${extent.right} ${num(floor)}Z`, color);
+}
+
 // the part of a circle above a horizontal line that is below its centre
 function capAbove(centerX, centerY, radius, lineY) {
   const half = Math.sqrt(radius * radius - (lineY - centerY) ** 2);
@@ -146,7 +141,7 @@ function capAbove(centerX, centerY, radius, lineY) {
 }
 
 // flat-bottomed cloud: half a pill with three soft bumps
-function cloud([left, bottom, width]) {
+export function cloud([left, bottom, width]) {
   const base = width * 0.17;
   const pill = `M${num(left)} ${num(bottom)}A${num(base)} ${num(base)} 0 0 1 ${num(left + base)} ${num(bottom - base)}H${num(left + width - base)}A${num(base)} ${num(base)} 0 0 1 ${num(left + width)} ${num(bottom)}Z`;
   const bumps = [[0.30, 0.6, 0.19], [0.54, 0.9, 0.25], [0.78, 0.3, 0.16]]
@@ -165,7 +160,7 @@ function shrub([positionX, groundY, size]) {
 }
 
 // baobab in a 100-unit tall box: bottle trunk, short thick branches, a flat crown of leaf clumps
-function baobabSymbol() {
+function baobabSymbol(scene) {
   const trunk = '<path d="M-21 0C-15 -5 -19 -28 -15 -42C-12 -52 -9 -57 -8 -63L8 -63C9 -57 12 -52 15 -42C19 -28 15 -5 21 0Z" style="fill:var(--wood)"/>';
   const branches = [[-6, -40, -84, -26, -64, 6.5], [-3, -20, -97, -10, -80, 6], [1, 3, -102, 1, -84, 6], [4, 23, -95, 11, -80, 6], [6, 42, -80, 27, -64, 6.5]]
     .map(([startX, endX, endY, controlX, controlY, thickness]) => `<path d="M${startX} -60Q${controlX} ${controlY} ${endX} ${endY}" style="fill:none;stroke:var(--wood);stroke-width:${thickness};stroke-linecap:round"/>`)
@@ -174,13 +169,13 @@ function baobabSymbol() {
     .map(([centerX, centerY, radiusX, radiusY]) => `<ellipse cx="${centerX}" cy="${centerY}" rx="${radiusX}" ry="${radiusY}" style="fill:var(--leaf)"/>`)
     .join('');
 
-  return `<g id="hero-baobab">${trunk}${branches}${clumps}</g>`;
+  return `<g id="${scene}-baobab">${trunk}${branches}${clumps}</g>`;
 }
 
-function baobab(positionX, baseY, height, wood, leaf, isMirrored = false) {
+function baobab(scene, positionX, baseY, height, wood, leaf, isMirrored = false) {
   const scale = height / 100;
 
-  return `<use href="#hero-baobab" transform="translate(${num(positionX)} ${num(baseY)}) scale(${num(isMirrored ? -scale : scale)} ${num(scale)})" style="--wood:var(--hero-${wood});--leaf:var(--hero-${leaf})"/>`;
+  return `<use href="#${scene}-baobab" transform="translate(${num(positionX)} ${num(baseY)}) scale(${num(isMirrored ? -scale : scale)} ${num(scale)})" style="--wood:var(--scene-${wood});--leaf:var(--scene-${leaf})"/>`;
 }
 
 function wheel(centerX, centerY, radius) {
@@ -201,15 +196,11 @@ function glazing(id, outline, people, shine) {
     ? path(`M${num(shine[0])} ${shine[1]}L${num(shine[0] + 5)} ${shine[1]}L${num(shine[0] - 4)} ${shine[2]}L${num(shine[0] - 9)} ${shine[2]}Z`, 'glass-shine')
     : '';
 
-  return `<clipPath id="hero-${id}"><path d="${outline}"/></clipPath>${path(outline, 'glass')}<g clip-path="url(#hero-${id})">${figures}${highlight}</g>`;
-}
-
-function roundedRectPath(left, top, right, bottom, radius) {
-  return roundedPolygon([[left, top], [right, top], [right, bottom], [left, bottom]], [radius, radius, radius, radius]);
+  return `<clipPath id="${id}"><path d="${outline}"/></clipPath>${path(outline, 'glass')}<g clip-path="url(#${id})">${figures}${highlight}</g>`;
 }
 
 // Toyota-HiAce-like Luanda taxi: blue lower body, white upper body, luggage on the rack
-function van(left) {
+export function van(scene, left) {
   const length = 150;
   const body = roundedPolygon([[left, -9], [left, -60], [left + 124, -60], [left + 146, -35], [left + length, -9]], [3, 7, 13, 8, 3]);
   const luggage = rect(left + 10, -64, left + 120, -62, 'rack', 1) +
@@ -230,19 +221,19 @@ function van(left) {
     circle(left + 30, -10, 14.5, 'tyre') +
     circle(left + 120, -10, 14.5, 'tyre');
   const windows = path(roundedRectPath(left + 7, -55, left + 33, -38, 3), 'glass') +
-    glazing('van-middle', roundedRectPath(left + 37, -55, left + 62, -38, 3), [[left + 50, -47, 4.3]]) +
-    glazing('van-rear', roundedRectPath(left + 66, -55, left + 92, -38, 3), [[left + 78, -46.5, 4.3]]) +
-    glazing('van-front', roundedPolygon([[left + 97, -55], [left + 123, -55], [left + 137, -38], [left + 97, -38]], [3, 3, 3, 3]), [[left + 113, -47, 4.3]], [left + 104, -55, -38]);
+    glazing(`${scene}-van-middle`, roundedRectPath(left + 37, -55, left + 62, -38, 3), [[left + 50, -47, 4.3]]) +
+    glazing(`${scene}-van-rear`, roundedRectPath(left + 66, -55, left + 92, -38, 3), [[left + 78, -46.5, 4.3]]) +
+    glazing(`${scene}-van-front`, roundedPolygon([[left + 97, -55], [left + 123, -55], [left + 137, -38], [left + 97, -38]], [3, 3, 3, 3]), [[left + 113, -47, 4.3]], [left + 104, -55, -38]);
   const trim = rect(left + 136, -14, left + length + 2, -8, 'trim', 2) +
     rect(left - 2, -14, left + 12, -8, 'trim', 2) +
     rect(left + 144, -27, left + length + 0.5, -21, 'headlight', 2) +
     rect(left - 0.5, -31, left + 3, -22, 'taillight', 1.5);
 
-  return `${shadow(left, length)}${luggage}<clipPath id="hero-van-body"><path d="${body}"/></clipPath><g clip-path="url(#hero-van-body)">${paintwork}</g>${windows}${trim}${wheel(left + 30, -11, 11)}${wheel(left + 120, -11, 11)}`;
+  return `${shadow(left, length)}${luggage}<clipPath id="${scene}-van-body"><path d="${body}"/></clipPath><g clip-path="url(#${scene}-van-body)">${paintwork}</g>${windows}${trim}${wheel(left + 30, -11, 11)}${wheel(left + 120, -11, 11)}`;
 }
 
-// compact car in the accent colour
-function car(left) {
+// compact car in the accent colour; a broken one has nobody inside and the bonnet up
+export function car(scene, left, { hasPeople = true, isBonnetOpen = false } = {}) {
   const length = 118;
   const body = roundedPolygon(
     [[left, -9], [left, -27], [left + 24, -31], [left + 41, -48], [left + 74, -48], [left + 93, -31], [left + 113, -27], [left + length, -18], [left + length, -9]],
@@ -255,78 +246,86 @@ function car(left) {
     rect(left + 36, -28, left + 43, -26, 'car-shade', 1) +
     circle(left + 25, -9, 13, 'tyre') +
     circle(left + 95, -9, 13, 'tyre');
-  const windows = glazing('car-rear', roundedPolygon([[left + 30, -32], [left + 44, -45], [left + 57, -45], [left + 57, -32]], [2, 4, 2, 2]), [[left + 48, -38.5, 3.9]]) +
-    glazing('car-front', roundedPolygon([[left + 61, -32], [left + 61, -45], [left + 73, -45], [left + 88, -32]], [2, 2, 4, 2]), [[left + 69, -38.5, 3.9]], [left + 76, -45, -32]);
+  const windows = glazing(`${scene}-car-rear`, roundedPolygon([[left + 30, -32], [left + 44, -45], [left + 57, -45], [left + 57, -32]], [2, 4, 2, 2]), hasPeople ? [[left + 48, -38.5, 3.9]] : []) +
+    glazing(`${scene}-car-front`, roundedPolygon([[left + 61, -32], [left + 61, -45], [left + 73, -45], [left + 88, -32]], [2, 2, 4, 2]), hasPeople ? [[left + 69, -38.5, 3.9]] : [], [left + 76, -45, -32]);
   const trim = rect(left + 112, -25, left + length + 0.5, -20.5, 'headlight', 2) +
     rect(left - 0.5, -26, left + 3, -20, 'taillight', 1.5) +
     rect(left + 106, -13, left + length + 1.5, -8, 'trim', 2) +
     rect(left - 1.5, -13, left + 10, -8, 'trim', 2);
+  const bonnet = isBonnetOpen
+    ? path(roundedPolygon([[left + 92, -31.5], [left + 107, -56], [left + 110.5, -54], [left + 96, -29.5]], [1, 1.5, 1.5, 1]), 'car-shade')
+    : '';
 
-  return `${shadow(left, length)}<clipPath id="hero-car-body"><path d="${body}"/></clipPath><g clip-path="url(#hero-car-body)">${paintwork}</g>${windows}${trim}${wheel(left + 25, -10, 10)}${wheel(left + 95, -10, 10)}`;
+  return `${shadow(left, length)}${bonnet}<clipPath id="${scene}-car-body"><path d="${body}"/></clipPath><g clip-path="url(#${scene}-car-body)">${paintwork}</g>${windows}${trim}${wheel(left + 25, -10, 10)}${wheel(left + 95, -10, 10)}`;
 }
 
-function sky() {
-  const orb = [214, -0.58 * SKYLINE - 4, 14];
-  const glow = `<radialGradient id="hero-glow" gradientUnits="userSpaceOnUse" cx="${num(orb[0])}" cy="${num(orb[1])}" r="${orb[2] * 3}"><stop offset="0" style="stop-color:var(--hero-orb-glow);stop-opacity:var(--hero-orb-glow-opacity)"/><stop offset="1" style="stop-color:var(--hero-orb-glow);stop-opacity:0"/></radialGradient><circle cx="${num(orb[0])}" cy="${num(orb[1])}" r="${orb[2] * 3}" fill="url(#hero-glow)"/>`;
-  const sun = `<circle class="hero-day" cx="${num(orb[0])}" cy="${num(orb[1])}" r="${orb[2]}" ${paint('orb')}/>`;
-  // crescent: the disc minus an offset disc
-  const moon = `<mask id="hero-crescent"><circle cx="${num(orb[0])}" cy="${num(orb[1])}" r="${orb[2]}" fill="#fff"/><circle cx="${num(orb[0] + orb[2] * 0.42)}" cy="${num(orb[1] - orb[2] * 0.30)}" r="${num(orb[2] * 0.86)}" fill="#000"/></mask><circle class="hero-night" cx="${num(orb[0])}" cy="${num(orb[1])}" r="${orb[2]}" mask="url(#hero-crescent)" ${paint('orb')}/>`;
-  const stars = STARS
+// soft headlight cone ahead of a vehicle, night only
+export function beam(scene, left, lightY) {
+  return `<linearGradient id="${scene}-beam" gradientUnits="userSpaceOnUse" x1="${left}" x2="${left + 96}"><stop offset="0" style="stop-color:var(--scene-headlight);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--scene-headlight);stop-opacity:0"/></linearGradient><path class="scene-night" d="M${left} ${lightY - 2}L${left + 96} ${lightY - 14}L${left + 96} ${lightY + 26}L${left} ${lightY + 2}Z" fill="url(#${scene}-beam)"/>`;
+}
+
+// the sun by day, a crescent moon (the disc minus an offset disc) by night, with a soft glow
+export function orb(scene, centerX, centerY, radius) {
+  const position = `cx="${num(centerX)}" cy="${num(centerY)}"`;
+  const glow = `<radialGradient id="${scene}-glow" gradientUnits="userSpaceOnUse" ${position} r="${radius * 3}"><stop offset="0" style="stop-color:var(--scene-orb-glow);stop-opacity:var(--scene-orb-glow-opacity)"/><stop offset="1" style="stop-color:var(--scene-orb-glow);stop-opacity:0"/></radialGradient><circle ${position} r="${radius * 3}" fill="url(#${scene}-glow)"/>`;
+  const sun = `<circle class="scene-day" ${position} r="${radius}" ${paint('orb')}/>`;
+  const moon = `<mask id="${scene}-crescent"><circle ${position} r="${radius}" fill="#fff"/><circle cx="${num(centerX + radius * 0.42)}" cy="${num(centerY - radius * 0.30)}" r="${num(radius * 0.86)}" fill="#000"/></mask><circle class="scene-night" ${position} r="${radius}" mask="url(#${scene}-crescent)" ${paint('orb')}/>`;
+
+  return glow + sun + moon;
+}
+
+// (x, y, radius, opacity), night only
+export function stars(list) {
+  const dots = list
     .map(([positionX, positionY, radius, opacity]) => `<circle cx="${positionX}" cy="${positionY}" r="${radius}" opacity="${opacity}"/>`)
     .join('');
 
-  return `<g class="hero-night" ${paint('star')}>${stars}</g>${glow}${sun}${moon}${CLOUDS.map(cloud).join('')}`;
+  return `<g class="scene-night" ${paint('star')}>${dots}</g>`;
 }
 
-function landscape() {
-  const mesaRidge = tiled(MESA_RIDGE);
+// mesas, hills and the verge with their baobabs; `hasNearBaobab(tile, index)` drops a tree that is in the way
+export function landscape(scene, extent, hasNearBaobab = () => true) {
+  const mesaRidge = tiled(MESA_RIDGE, extent.tiles);
   const mesaEdge = -mesaRidge[0][1] * SKYLINE;
   const mesas = roundedPolygon(
-    [[LEFT, 30], [LEFT, mesaEdge], ...mesaRidge.map(([positionX, height]) => [positionX, -height * SKYLINE]), [RIGHT, mesaEdge], [RIGHT, 30]],
+    [[extent.left, 30], [extent.left, mesaEdge], ...mesaRidge.map(([positionX, height]) => [positionX, -height * SKYLINE]), [extent.right, mesaEdge], [extent.right, 30]],
     [0, 0, ...mesaRidge.map(entry => entry[2]), 0, 0],
   );
-  const farBaobabs = TILES
-    .map(tile => baobab(tileX(tile, FAR_BAOBAB[0]), FAR_BAOBAB[1], FAR_BAOBAB[2], 'tree-far', 'tree-far'))
+  const farBaobabs = extent.tiles
+    .map(tile => baobab(scene, tileX(tile, FAR_BAOBAB[0]), FAR_BAOBAB[1], FAR_BAOBAB[2], 'tree-far', 'tree-far'))
     .join('');
-  const nearBaobabs = TILES
-    .flatMap(tile => NEAR_BAOBABS.map(([positionX, baseY, height, isMirrored]) => baobab(tileX(tile, positionX), baseY, height, 'trunk', 'crown', tile % 2 === 0 ? isMirrored : !isMirrored)))
+  const nearBaobabs = extent.tiles
+    .flatMap(tile => NEAR_BAOBABS
+      .filter((entry, index) => hasNearBaobab(tile, index))
+      .map(([positionX, baseY, height, isMirrored]) => baobab(scene, tileX(tile, positionX), baseY, height, 'trunk', 'crown', tile % 2 === 0 ? isMirrored : !isMirrored)))
     .join('');
 
   return path(mesas, 'mesa') +
-    ridge(tiled(HILL_RIDGE).map(([positionX, height]) => [positionX, -height * SKYLINE]), 30, 'hills') +
+    ridge(tiled(HILL_RIDGE, extent.tiles).map(([positionX, height]) => [positionX, -height * SKYLINE]), extent, 30, 'hills') +
     farBaobabs +
-    ridge(tiled(VERGE_RIDGE), 0, 'hills-near') +
+    ridge(tiled(VERGE_RIDGE, extent.tiles), extent, 0, 'hills-near') +
     nearBaobabs;
 }
 
-function road() {
-  return rect(LEFT, ROAD_TOP, RIGHT, ROAD_BOTTOM, 'road') +
-    rect(LEFT, ROAD_TOP, RIGHT, ROAD_TOP + 1.2, 'road-edge') +
-    rect(LEFT, ROAD_BOTTOM - 3, RIGHT, ROAD_BOTTOM - 1.8, 'road-line') +
-    `<path d="M${LEFT} -9.7H${RIGHT}" style="fill:none;stroke:var(--hero-road-line);stroke-width:1.8;stroke-dasharray:13 11"/>`;
+// the road band with its edge, side line and centre dashes
+export function road(left, right) {
+  return rect(left, ROAD_TOP, right, ROAD_BOTTOM, 'road') +
+    rect(left, ROAD_TOP, right, ROAD_TOP + 1.2, 'road-edge') +
+    rect(left, ROAD_BOTTOM - 3, right, ROAD_BOTTOM - 1.8, 'road-line') +
+    `<path d="M${left} -9.7H${right}" style="fill:none;stroke:var(--scene-road-line);stroke-width:1.8;stroke-dasharray:13 11"/>`;
 }
 
-function ground() {
-  const shrubs = TILES
+// sandy ground below the road, with the lower foreground and its shrubs
+export function ground(extent, depth) {
+  const shrubs = extent.tiles
     .flatMap(tile => SHRUBS.map(([positionX, groundY, size]) => shrub([tileX(tile, positionX), groundY, size])))
     .join('');
 
-  return rect(LEFT, ROAD_BOTTOM, RIGHT, DEPTH, 'ground') + ridge(tiled(FOREGROUND_RIDGE), DEPTH, 'ground-near') + shrubs;
+  return rect(extent.left, ROAD_BOTTOM, extent.right, depth, 'ground') + ridge(tiled(FOREGROUND_RIDGE, extent.tiles), extent, depth, 'ground-near') + shrubs;
 }
 
-function traffic() {
-  const speedLines = [[34, 10, -46], [24, 8, -34], [40, 12, -21]]
-    .map(([from, to, lineY]) => `M${VAN_X - from} ${lineY}H${VAN_X - to}`)
-    .join('');
-  const beamX = CAR_X + 117;
-  const beamY = -22;
-  // soft headlight cone on the road ahead of the car
-  const beam = `<linearGradient id="hero-beam" gradientUnits="userSpaceOnUse" x1="${beamX}" x2="${beamX + 96}"><stop offset="0" style="stop-color:var(--hero-headlight);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--hero-headlight);stop-opacity:0"/></linearGradient><path class="hero-night" d="M${beamX} ${beamY - 2}L${beamX + 96} ${beamY - 14}L${beamX + 96} ${beamY + 26}L${beamX} ${beamY + 2}Z" fill="url(#hero-beam)"/>`;
-
-  return `<path d="${speedLines}" style="fill:none;stroke:var(--hero-speed-line);stroke-width:1.6;stroke-linecap:round"/>${van(VAN_X)}${beam}${car(CAR_X)}`;
+// A scene scales by the height of its view box and is anchored to the bottom; what lies outside the
+// box is still drawn, the page crops it.
+export function scene(name, viewTop, viewBottom, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${viewTop} ${SCENE_WIDTH} ${viewBottom - viewTop}" preserveAspectRatio="xMidYMax meet" overflow="visible" focusable="false"><defs>${baobabSymbol(name)}</defs>${body}</svg>\n`;
 }
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${VIEW_TOP} ${SCENE_WIDTH} ${VIEW_BOTTOM - VIEW_TOP}" preserveAspectRatio="xMidYMax meet" overflow="visible" focusable="false"><defs>${baobabSymbol()}</defs>${sky()}${landscape()}${road()}${ground()}${traffic()}</svg>\n`;
-
-writeFileSync(new URL('../app/assets/illustrations/hero-scene.svg', import.meta.url), svg);
-console.log(`hero-scene.svg: ${svg.length} bytes`);

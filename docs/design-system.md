@@ -79,10 +79,18 @@ menu, and in the footer.
 
 ## Illustration
 
-The home page hero is the road scene of the mobile app, drawn as inline SVG (`HomeHero`). The file
-`app/assets/illustrations/hero-scene.svg` is written by `node scripts/build-hero-scene.mjs`, a port of
-the app's painter; edit the script, never the file. Day and night differ only in the `--hero-*`
-variables of `Home/Hero.vue`.
+The illustrations are the road scene of the mobile app (mesas, baobabs, the candongueiro, the blue
+car), drawn as inline SVG. `scripts/illustrations/parts.mjs` holds the pieces, one file next to it
+holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes them to
+`app/assets/illustrations/`. Edit the scripts, never the SVG files.
+
+- A page imports its scene with `?raw` and shows it with `UiScene`; the block around it carries the
+  class `scene`, which sets the palette (`app/assets/css/scene.css`). Day and night differ only in
+  those variables, so a scene follows the theme by itself.
+- A new scene is built from the existing pieces first; a new piece takes its colors from the palette.
+- Scenes in use: the home page hero (`HomeHero`), the error page (`error.vue`: the road ends at a
+  barrier for 404, a broken-down car for anything else).
+- Trip, booking, payment and admin screens stay without illustrations.
 
 ## Shape and space
 

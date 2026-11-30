@@ -86,6 +86,8 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
   (`utils/theme.ts`: switch, then system, then night in Luanda) and `plugins/theme.client.ts` keeps it
   in step. The server renders one HTML for both themes, so templates use `dark:` classes and never
   `useTheme().isDark`. Details in `docs/design-system.md`.
+- `error.vue` replaces the whole app, `app.vue` included: what every page needs in `<head>` (theme
+  script, lang, icons) lives in `useAppHead()` and both call it.
 - nuxt-og-image: templates live in `app/components/OgImage/<Name>.satori.vue` (the renderer suffix is
   required), pages call `defineOgImage('<Name>', props)`; in satori stack blocks with fixed margins,
   `justify-between` over the full height clips the bottom. A component nested in a template renders

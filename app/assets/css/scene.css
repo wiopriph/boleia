@@ -1,0 +1,99 @@
+/* Palette of the illustrations (scripts/illustrations): the mobile app's road scene by day and by
+   night. A block that holds a scene carries the class `scene`. */
+.scene {
+  --scene-sky-top: #d3eaf3;
+  --scene-sky-horizon: #f2f9fb;
+  --scene-star: transparent;
+  --scene-orb: #ffd27f;
+  --scene-orb-glow: #ffe3a8;
+  --scene-orb-glow-opacity: 0.45;
+  --scene-cloud: #ffffff;
+  --scene-mesa: #c3dbe1;
+  --scene-hills: #a9cec1;
+  --scene-hills-near: #95c2b0;
+  --scene-ground: #eadfc6;
+  --scene-ground-near: #e3d5b8;
+  --scene-shrub: #cfc9a4;
+  --scene-road: #5d6d72;
+  --scene-road-line: rgb(255 255 255 / 0.9);
+  --scene-road-edge: #cdbe9f;
+  --scene-tree-far: #86b3a0;
+  --scene-trunk: #a38b7b;
+  --scene-crown: #79a98b;
+  --scene-car: #0c94c8;
+  --scene-car-shade: #0a7da9;
+  --scene-glass: #cde9f2;
+  --scene-glass-shine: rgb(255 255 255 / 0.5);
+  --scene-person: #345a66;
+  --scene-van-blue: #2f6fb6;
+  --scene-van-blue-shade: #285e9b;
+  --scene-van-white: #ffffff;
+  --scene-trim: #55646a;
+  --scene-tyre: #22282a;
+  --scene-hub: #c9d4d6;
+  --scene-headlight: #fff1c2;
+  --scene-taillight: #e0524a;
+  --scene-rack: #5d6d72;
+  --scene-cloth: #c0634a;
+  --scene-cloth-stripe: #e2b04f;
+  --scene-bag: #7d6a58;
+  --scene-speed-line: rgb(162 190 196 / 0.6);
+  --scene-shadow: rgb(0 0 0 / 0.18);
+  --scene-smoke: #a9b8bc;
+}
+
+.dark .scene {
+  --scene-sky-top: #141414;
+  --scene-sky-horizon: #1a2023;
+  --scene-star: #dce7e9;
+  --scene-orb: #e2ebec;
+  --scene-orb-glow: #bfd3d6;
+  --scene-orb-glow-opacity: 0.1;
+  --scene-cloud: #24282c;
+  --scene-mesa: #212a2e;
+  --scene-hills: #29353a;
+  --scene-hills-near: #313e42;
+  --scene-ground: #242d31;
+  --scene-ground-near: #20282b;
+  --scene-shrub: #2e3b3b;
+  --scene-road: #181c1e;
+  --scene-road-line: rgb(124 168 172 / 0.6);
+  --scene-road-edge: #3b4b4e;
+  --scene-tree-far: #314246;
+  --scene-trunk: #3f5558;
+  --scene-crown: #3a5450;
+  --scene-car-shade: #0a78a3;
+  --scene-glass: #123747;
+  --scene-glass-shine: rgb(255 255 255 / 0.18);
+  --scene-person: #0a161c;
+  --scene-van-blue: #2e68ae;
+  --scene-van-blue-shade: #26578f;
+  --scene-van-white: #c9d6d8;
+  --scene-trim: #2a3236;
+  --scene-tyre: #0d1011;
+  --scene-hub: #7ca8ac;
+  --scene-headlight: #ffe6a0;
+  --scene-taillight: #d9473f;
+  --scene-rack: #7ca8ac;
+  --scene-cloth: #a9573f;
+  --scene-cloth-stripe: #c99a43;
+  --scene-bag: #5f5144;
+  --scene-speed-line: rgb(124 168 172 / 0.4);
+  --scene-shadow: rgb(0 0 0 / 0.35);
+  --scene-smoke: #4c585c;
+}
+
+.scene-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene .scene-night,
+.dark .scene .scene-day {
+  display: none;
+}
+
+.dark .scene .scene-night {
+  display: inline;
+}
