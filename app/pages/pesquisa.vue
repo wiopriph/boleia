@@ -6,8 +6,6 @@ import type { TimeOfDay } from '~/utils/trip';
 const route = useRoute();
 const { bySlug, ensureLoaded } = usePlaces();
 
-await ensureLoaded();
-
 const params = computed<SearchParams | null>(() => {
   const parsed = parseSearchQuery(route.query);
 
@@ -28,6 +26,9 @@ const destination = computed(() => bySlug(params.value?.to));
 const isRouteKnown = computed(() => !!origin.value && !!destination.value);
 
 const { trips, hasMore, isLoading, isLoadingMore, error, loadMore } = useSearch(params);
+
+// after useSearch on purpose: the search is already on its way, so both queries share one round
+await ensureLoaded();
 
 const times = ref<TimeOfDay[]>([]);
 const maxPrice = ref<number | null>(null);
