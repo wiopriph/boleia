@@ -15,6 +15,10 @@ if (!page.value) {
 <template>
   <BoleiasRouteView
     v-if="page"
-    v-bind="page"
+    :stat="page.stat"
+    :trips="page.trips"
+    :text="page.text"
+    :reverse="page.reverse"
+    :otherRoutes="page.otherRoutes"
   />
 </template>

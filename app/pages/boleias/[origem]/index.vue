@@ -13,6 +13,10 @@ if (!page.value) {
 <template>
   <BoleiasCityView
     v-if="page"
-    v-bind="page"
+    :city="page.city"
+    :text="page.text"
+    :trips="page.trips"
+    :routesFrom="page.routesFrom"
+    :routesTo="page.routesTo"
   />
 </template>
