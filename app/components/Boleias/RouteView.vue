@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import type { RotasCollectionItem } from '@nuxt/content';
-import type { RouteStat } from '~/composables/useRoutePages';
-import type { TripRow } from '~/composables/useSearch';
+import type { RoutePage } from '~/composables/useRoutePages';
 
 
-const props = defineProps<{
-  stat: RouteStat
-  trips: TripRow[]
-  reverse: RouteStat | null
-  otherRoutes: RouteStat[]
-  text: RotasCollectionItem | null
-}>();
+const props = defineProps<RoutePage>();
 
 const title = computed(() => routeTitle(props.stat));
 const duration = computed(() => formatDuration(props.stat.minutes));
@@ -22,13 +14,7 @@ const seoTitle = computed(() => `Boleias ${title.value}${priceFrom.value ? ` ${p
 
 const seoDescription = computed(() => `Encontre e reserve boleias ${title.value}${duration.value ? `, cerca de ${duration.value} de carro` : ''}. Pagamento protegido com Multicaixa Express.`);
 
-useSeoMeta({
-  title: seoTitle,
-  description: seoDescription,
-  ogTitle: seoTitle,
-  ogDescription: seoDescription,
-  ogType: 'website',
-});
+useSeoMeta({ title: seoTitle, description: seoDescription });
 
 defineOgImage('Page', {
   title: endpoints.value,
@@ -156,32 +142,11 @@ const faq = computed(() => {
 
     <UiPage>
       <UiSplit>
-        <section>
-          <h2 class="section-title">
-            Próximas viagens
-          </h2>
-
-          <BoleiasTripList
-            v-if="trips.length"
-            :trips="trips"
-            class="mt-4"
-          />
-
-          <UiEmptyState
-            v-else
-            class="mt-4"
-            icon="i-lucide-car-front"
-            title="Ainda não há viagens marcadas nesta rota"
-            description="Vai fazer este caminho de carro? Publique a viagem e divida os custos."
-          >
-            <UButton
-              to="/publicar"
-              variant="soft"
-            >
-              Publicar viagem
-            </UButton>
-          </UiEmptyState>
-        </section>
+        <BoleiasUpcomingTrips
+          :trips="trips"
+          emptyTitle="Ainda não há viagens marcadas nesta rota"
+          emptyDescription="Vai fazer este caminho de carro? Publique a viagem e divida os custos."
+        />
 
         <section>
           <h2 class="section-title">

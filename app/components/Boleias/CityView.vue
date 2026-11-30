@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import type { CidadesCollectionItem } from '@nuxt/content';
-import type { RouteCity, RouteStat } from '~/composables/useRoutePages';
-import type { TripRow } from '~/composables/useSearch';
+import type { CityPage } from '~/composables/useRoutePages';
 
 
-const props = defineProps<{
-  city: RouteCity
-  trips: TripRow[]
-  routesFrom: RouteStat[]
-  routesTo: RouteStat[]
-  text: CidadesCollectionItem | null
-}>();
+const props = defineProps<CityPage>();
 
 const fromCity = computed(() => placeWith('de', props.city.slug, props.city.name));
 const toCity = computed(() => placeWith('para', props.city.slug, props.city.name));
@@ -19,13 +11,7 @@ const seoTitle = computed(() => `Boleias ${fromCity.value}: destinos e preços`)
 
 const seoDescription = computed(() => `Boleias entre cidades com partida ${fromCity.value}: destinos, preços e próximas viagens. Pagamento protegido com Multicaixa Express.`);
 
-useSeoMeta({
-  title: seoTitle,
-  description: seoDescription,
-  ogTitle: seoTitle,
-  ogDescription: seoDescription,
-  ogType: 'website',
-});
+useSeoMeta({ title: seoTitle, description: seoDescription });
 
 defineOgImage('Page', {
   title: `Boleias ${fromCity.value}`,
@@ -74,32 +60,11 @@ useSchemaOrg([defineBreadcrumb({
           />
         </section>
 
-        <section>
-          <h2 class="section-title">
-            Próximas viagens
-          </h2>
-
-          <BoleiasTripList
-            v-if="trips.length"
-            :trips="trips"
-            class="mt-4"
-          />
-
-          <UiEmptyState
-            v-else
-            class="mt-4"
-            icon="i-lucide-car-front"
-            :title="`Ainda não há viagens marcadas com partida ${fromCity}`"
-            description="Vai viajar de carro? Publique a viagem e divida os custos."
-          >
-            <UButton
-              to="/publicar"
-              variant="soft"
-            >
-              Publicar viagem
-            </UButton>
-          </UiEmptyState>
-        </section>
+        <BoleiasUpcomingTrips
+          :trips="trips"
+          :emptyTitle="`Ainda não há viagens marcadas com partida ${fromCity}`"
+          emptyDescription="Vai viajar de carro? Publique a viagem e divida os custos."
+        />
 
         <section v-if="routesTo.length">
           <h2 class="section-title">

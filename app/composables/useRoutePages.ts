@@ -5,7 +5,6 @@ import type { Views } from '~~/types/rpc';
 
 
 export type RouteStat = Views<'route_stats'>;
-export type RouteCity = Pick<Place, 'slug' | 'name' | 'province'>;
 
 export interface RoutePage {
   stat: RouteStat
@@ -16,7 +15,7 @@ export interface RoutePage {
 }
 
 export interface CityPage {
-  city: RouteCity
+  city: Pick<Place, 'slug' | 'name' | 'province'>
   trips: TripRow[]
   routesFrom: RouteStat[]
   routesTo: RouteStat[]
@@ -38,6 +37,8 @@ function sortRoutes(routes: RouteStat[], otherEnd: 'origin' | 'destination'): Ro
 // null means the address is not a page; usePlaceAliases then decides between a redirect and 404.
 export function useRoutePages() {
   const db = useDb();
+  // the search form of both pages needs the list of places: asked for here, it does not cost a round of its own
+  const { ensureLoaded: loadPlaces } = usePlaces();
 
   async function fetchUpcomingTrips(originSlug: string, destinationSlug?: string): Promise<TripRow[]> {
     let query = db.from('trips_public')
@@ -70,6 +71,7 @@ export function useRoutePages() {
       fetchUpcomingTrips(originSlug, destinationSlug),
       queryCollection('rotas').path(routePath(originSlug, destinationSlug))
         .first(),
+      loadPlaces(),
     ]);
 
     const routes = data ?? [];
@@ -106,6 +108,7 @@ export function useRoutePages() {
       fetchUpcomingTrips(slug),
       queryCollection('cidades').path(cityPath(slug))
         .first(),
+      loadPlaces(),
     ]);
 
     if (!city) {
