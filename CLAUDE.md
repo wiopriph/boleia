@@ -92,3 +92,5 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
   required), pages call `defineOgImage('<Name>', props)`; in satori stack blocks with fixed margins,
   `justify-between` over the full height clips the bottom. A component nested in a template renders
   nothing: the logo is inlined in each one (paths from `utils/logo.ts`).
+  The road scene is the block's `background-image` (`og-scene.svg` as a data URI): an absolutely
+  placed `<img>` covers the text.

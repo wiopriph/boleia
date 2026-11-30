@@ -89,7 +89,17 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   those variables, so a scene follows the theme by itself.
 - A new scene is built from the existing pieces first; a new piece takes its colors from the palette.
 - Scenes in use: the home page hero (`HomeHero`), the error page (`error.vue`: the road ends at a
-  barrier for 404, a broken-down car for anything else).
+  barrier for 404, a broken-down car for anything else), the skyline above the footer (`AppFooter`,
+  a pattern, so it crosses any width), the background of the social images.
+- Route cards with a picture show the landscape of the region the route leads to: coast, plateau,
+  serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
+  city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once
+  and every card is a `UiLandscape` that points into it.
+- Inside `<use>` and inside a gradient or a pattern a class of the page does not reach the drawing,
+  only inherited variables do: day and night parts of the sprite switch through the
+  `--scene-day-opacity` and `--scene-night-opacity` variables, and a block that defines a gradient
+  or a pattern carries the class `scene` itself.
+- The social images cannot read CSS variables: `og-scene.svg` is written with the day colors put in.
 - Trip, booking, payment and admin screens stay without illustrations.
 
 ## Shape and space
