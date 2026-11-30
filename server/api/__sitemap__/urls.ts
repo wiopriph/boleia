@@ -19,6 +19,6 @@ export default defineSitemapEventHandler(async (event) => {
     ...pages.map(page => ({ loc: page.path })),
     ...[...origins].map(origin => ({ loc: `/boleias/${origin}` })),
     // no lastmod: refreshed_at is the hourly refresh of the view, not a change of the page
-    ...(routes ?? []).map(route => ({ loc: `/boleias/${route.origin_slug}-${route.destination_slug}` })),
+    ...(routes ?? []).map(route => ({ loc: `/boleias/${route.origin_slug}/${route.destination_slug}` })),
   ];
 });

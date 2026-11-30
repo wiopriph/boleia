@@ -42,5 +42,5 @@ export function capitalFirst<Item>(items: Item[], slugOf: (item: Item) => string
 }
 
 export function routePath(originSlug: string, destinationSlug?: string): string {
-  return destinationSlug ? `/boleias/${originSlug}-${destinationSlug}` : `/boleias/${originSlug}`;
+  return destinationSlug ? `/boleias/${originSlug}/${destinationSlug}` : `/boleias/${originSlug}`;
 }
