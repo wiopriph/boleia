@@ -74,7 +74,7 @@ export function usePlaces() {
   }
 
   // origin and destination of a trip are cities or towns; landmarks are pickup details
-  const cities = computed(() => places.value.filter(place => place.kind !== 'landmark'));
+  const cities = computed(() => capitalFirst(places.value.filter(place => place.kind !== 'landmark'), place => place.slug));
   const landmarks = computed(() => places.value.filter(place => place.kind === 'landmark'));
 
   function bySlug(slug: string | null | undefined) {

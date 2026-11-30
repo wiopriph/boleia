@@ -12,7 +12,7 @@ const { data: conversations, status, error } = await useAsyncData('conversations
   <UiPage>
     <UiPageHeader
       title="Mensagens"
-      description="Combina os detalhes da viagem com o condutor ou os passageiros."
+      description="Combine os detalhes da viagem com o condutor ou os passageiros."
     />
 
     <div

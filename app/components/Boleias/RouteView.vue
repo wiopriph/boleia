@@ -27,15 +27,21 @@ const facts = computed(() => {
   if (props.stat.trips_upcoming && props.stat.min_price_kz) {
     items.push({ label: 'Preço por lugar', value: `desde ${formatKz(props.stat.min_price_kz)}` });
   } else if (props.stat.price_hint_kz) {
-    items.push({ label: 'Preço habitual por lugar', value: `cerca de ${formatKz(props.stat.price_hint_kz)}` });
+    // price_hint_kz is a hand-set reference, not a statistic of trips
+    items.push({ label: 'Preço indicativo por lugar', value: `cerca de ${formatKz(props.stat.price_hint_kz)}` });
   }
 
   if (duration.value) {
     items.push({ label: 'Duração de carro', value: `cerca de ${duration.value}` });
   }
 
-  items.push({ label: 'Viagens marcadas', value: String(props.stat.trips_upcoming ?? 0) });
-  items.push({ label: 'Viagens em 30 dias', value: String(props.stat.trips_30d ?? 0) });
+  if (props.stat.trips_upcoming) {
+    items.push({ label: 'Viagens marcadas', value: String(props.stat.trips_upcoming) });
+  }
+
+  if (props.stat.trips_30d) {
+    items.push({ label: 'Viagens em 30 dias', value: String(props.stat.trips_30d) });
+  }
 
   return items;
 });
@@ -52,7 +58,7 @@ const faq = computed(() => {
   } else if (props.stat.price_hint_kz) {
     items.push({
       question: `Quanto custa uma boleia ${title.value}?`,
-      answer: `O preço habitual nesta rota é de cerca de ${formatKz(props.stat.price_hint_kz)} por lugar. ${feeNote}`,
+      answer: `Cada condutor define o seu preço. Como referência, um lugar nesta rota custa cerca de ${formatKz(props.stat.price_hint_kz)}. ${feeNote}`,
     });
   }
 
@@ -74,7 +80,7 @@ const faq = computed(() => {
     },
     {
       question: 'Não há viagem na data que quero. O que faço?',
-      answer: 'Os condutores publicam viagens novas todos os dias. Pesquise as datas próximas ou volte a ver mais perto do dia.',
+      answer: 'Pesquise as datas próximas ou volte a ver mais perto do dia. Se também vai de carro, pode publicar a sua viagem.',
     },
   );
 
@@ -169,7 +175,7 @@ const faq = computed(() => {
               {{ title }}<template v-if="duration">
                 , uma viagem de cerca de {{ duration }} de carro
               </template>.
-              Reserva o lugar, paga com Multicaixa Express e o dinheiro fica protegido até chegar ao destino.
+              Reserve o lugar, pague com Multicaixa Express e o dinheiro fica protegido até chegar ao destino.
             </p>
           </div>
         </section>

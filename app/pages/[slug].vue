@@ -18,6 +18,36 @@ useSeoMeta({
   ogType: 'article',
 });
 
+// The module types the path /faq as FAQPage, which is valid only with Question nodes:
+// every h3 of the text is a question, the paragraphs after it are the answer.
+type BodyNode = string | [string, Record<string, unknown>, ...BodyNode[]];
+
+function nodeText(node: BodyNode): string {
+  if (typeof node === 'string') {
+    return node;
+  }
+
+  return node.slice(2).map(child => nodeText(child as BodyNode))
+    .join('');
+}
+
+if (path === '/faq') {
+  const questions: { name: string, acceptedAnswer: string }[] = [];
+
+  for (const node of page.value.body.value as BodyNode[]) {
+    const tag = typeof node === 'string' ? '' : node[0];
+    const last = questions.at(-1);
+
+    if (tag === 'h3') {
+      questions.push({ name: nodeText(node), acceptedAnswer: '' });
+    } else if (last && tag && tag !== 'h2') {
+      last.acceptedAnswer = `${last.acceptedAnswer} ${nodeText(node)}`.trim();
+    }
+  }
+
+  useSchemaOrg(questions.filter(question => question.acceptedAnswer).map(question => defineQuestion(question)));
+}
+
 defineOgImage('Page', { title: page.value.title, subtitle: page.value.description });
 </script>
 

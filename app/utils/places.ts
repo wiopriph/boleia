@@ -34,6 +34,13 @@ export function routeTitle(route: { origin_slug: string, origin_name: string, de
   return `${placeWith('de', route.origin_slug, route.origin_name)} ${placeWith('para', route.destination_slug, route.destination_name)}`;
 }
 
+// most trips start or end in the capital: it leads every list of cities
+export const CAPITAL_SLUG = 'luanda';
+
+export function capitalFirst<Item>(items: Item[], slugOf: (item: Item) => string): Item[] {
+  return [...items.filter(item => slugOf(item) === CAPITAL_SLUG), ...items.filter(item => slugOf(item) !== CAPITAL_SLUG)];
+}
+
 export function routePath(originSlug: string, destinationSlug?: string): string {
   return destinationSlug ? `/boleias/${originSlug}-${destinationSlug}` : `/boleias/${originSlug}`;
 }

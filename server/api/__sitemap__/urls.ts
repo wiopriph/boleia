@@ -10,7 +10,7 @@ export default defineSitemapEventHandler(async (event) => {
   const [pages, { data: routes }] = await Promise.all([
     queryCollection(event, 'paginas').select('path')
       .all(),
-    client.from('route_stats').select('origin_slug, destination_slug, refreshed_at'),
+    client.from('route_stats').select('origin_slug, destination_slug'),
   ]);
 
   const origins = new Set((routes ?? []).map(route => route.origin_slug));
@@ -18,9 +18,7 @@ export default defineSitemapEventHandler(async (event) => {
   return [
     ...pages.map(page => ({ loc: page.path })),
     ...[...origins].map(origin => ({ loc: `/boleias/${origin}` })),
-    ...(routes ?? []).map(route => ({
-      loc: `/boleias/${route.origin_slug}-${route.destination_slug}`,
-      lastmod: route.refreshed_at ?? undefined,
-    })),
+    // no lastmod: refreshed_at is the hourly refresh of the view, not a change of the page
+    ...(routes ?? []).map(route => ({ loc: `/boleias/${route.origin_slug}-${route.destination_slug}` })),
   ];
 });

@@ -54,7 +54,7 @@ async function readAll() {
   <UiPage>
     <UiPageHeader
       title="Notificações"
-      description="Acompanha as novidades das tuas viagens e reservas."
+      description="Acompanhe as novidades das suas viagens e reservas."
     >
       <UButton
         v-if="hasUnread"

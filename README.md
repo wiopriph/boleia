@@ -15,8 +15,8 @@ Node 24 (`.node-version`); the lock file is written by npm 11 and `npm ci` from 
 
 Deploy: Cloudflare Workers. `npm run build`, then `npm run cf:deploy` (`wrangler login` once).
 The build bakes `SUPABASE_URL` and `SUPABASE_KEY` (anon key) from `.env`. Public runtime values live in
-`wrangler.jsonc` `vars`: `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_SUPPORT_EMAIL` (shown on `/contactos`) and
-`NUXT_PUBLIC_SITE_INDEXABLE` (`"false"` keeps robots closed; remove it at launch). The only secret is
+`wrangler.jsonc` `vars`: `NUXT_PUBLIC_SITE_URL` and `NUXT_PUBLIC_SUPPORT_EMAIL` (shown on `/contactos`).
+The site is always open to indexing. The only secret is
 `NUXT_APP_SECRET` (OG image URL signing): `openssl rand -base64 36 | npx wrangler secret put NUXT_APP_SECRET`.
 
 Login captcha: Cloudflare Turnstile protects "send the code" from SMS pumping. The site key goes to

@@ -63,7 +63,7 @@ function onSaved() {
     <template v-else>
       <UiPageHeader
         title="O meu perfil"
-        description="Os teus dados, veículos e preferências de levantamento."
+        description="Os seus dados, veículos e preferências de levantamento."
       />
 
       <p

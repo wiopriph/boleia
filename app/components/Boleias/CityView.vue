@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CidadesCollectionItem } from '@nuxt/content';
 import type { RouteCity, RouteStat } from '~/composables/useRoutePages';
 import type { TripRow } from '~/composables/useSearch';
 
@@ -8,9 +9,11 @@ const props = defineProps<{
   trips: TripRow[]
   routesFrom: RouteStat[]
   routesTo: RouteStat[]
+  text: CidadesCollectionItem | null
 }>();
 
 const fromCity = computed(() => placeWith('de', props.city.slug, props.city.name));
+const toCity = computed(() => placeWith('para', props.city.slug, props.city.name));
 </script>
 
 <template>
@@ -22,7 +25,7 @@ const fromCity = computed(() => placeWith('de', props.city.slug, props.city.name
         </h1>
 
         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Viagens entre cidades com partida {{ fromCity }}, com pagamento protegido por Multicaixa Express.
+          Viagens entre cidades com partida {{ fromCity }} e boleias {{ toCity }}, com pagamento protegido por Multicaixa Express.
         </p>
 
         <SearchForm
@@ -74,21 +77,31 @@ const fromCity = computed(() => placeWith('de', props.city.slug, props.city.name
           </UiEmptyState>
         </section>
 
+        <section v-if="routesTo.length">
+          <h2 class="section-title">
+            Boleias {{ toCity }}
+          </h2>
+
+          <BoleiasRouteList
+            :routes="routesTo"
+            show="origin"
+            class="mt-4"
+          />
+        </section>
+
+        <section v-if="text">
+          <h2 class="section-title">
+            {{ text.title }}
+          </h2>
+
+          <ContentRenderer
+            :value="text"
+            class="measure-text mt-1"
+          />
+        </section>
+
         <template #aside>
           <HomePaymentProtected isCompact />
-
-          <UCard v-if="routesTo.length">
-            <h2 class="card-title">
-              Boleias {{ placeWith('para', city.slug, city.name) }}
-            </h2>
-
-            <BoleiasRouteList
-              :routes="routesTo"
-              show="origin"
-              class="mt-3"
-              isStacked
-            />
-          </UCard>
         </template>
       </UiSplit>
     </UiPage>

@@ -22,7 +22,7 @@ RPC, Edge Functions); there is no API server, the client talks to Supabase direc
   lives only on the open chat screen. Everything else is a pull on screen open.
 - Phone of the other party only via `reveal_contact`; "Ligar" is a `tel:` link.
 - Images are compressed on the client before upload to Storage (`<uid>/<file>`, 5 MiB limit).
-- Only pt-AO, texts live in components. Money as `8 000 Kz` (`formatKz`), time in Africa/Luanda
+- Only pt-AO, formal address (você: "Reserve", "o seu lugar"), never tu. Texts live in components. Money as `8 000 Kz` (`formatKz`), time in Africa/Luanda
   (`app/utils/dates.ts`). Statuses and money always in words and digits, never color alone.
 - Nuxt UI components only (Lucide icons), one accent color, mobile first, one primary action per screen.
 - Design system: `docs/design-system.md`. Every page is `UiPage` (same 1200px container, no `max-w-*`
@@ -52,7 +52,9 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
 - Composables that `await` (useAsyncData) lose the Nuxt instance afterwards: call head composables
   before the await with reactive getters, wrap the rest in `nuxtApp.runWithContext`.
 - Static pages are markdown in `content/paginas/<slug>.md` (rendered by `app/pages/[slug].vue`), optional
-  route texts in `content/rotas/<origem>-<destino>.md`. `@nuxt/content` uses D1 (binding `DB`) on Workers
+  route texts in `content/rotas/<origem>-<destino>.md`, optional city texts in `content/cidades/<cidade>.md`.
+  A new collection in `content.config.ts` needs a restart of the dev server. `/boleias/<alias>` (other
+  spellings from `places.aliases`, upper case) answers 301 to the page of the slug. `@nuxt/content` uses D1 (binding `DB`) on Workers
   and `node:sqlite` locally; on the server import `queryCollection` from `@nuxt/content/server`.
 - robots `disallow` entries are prefix matches: `/conta` also closes `/contactos`, so it is `/conta/`.
 - The Workers build of nuxt-og-image needs `@resvg/resvg-wasm`; `@resvg/resvg-js` only serves local dev.
@@ -61,13 +63,15 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
   select only the columns listed in `useAdmin`, `select('*')` is rejected.
   Money screen: balances and the refund queue come from `admin_ledger_balances` / `admin_refund_queue`
   (boleia-db 0018); the manual refund button is shown only for `is_manual` rows.
-- Worker `vars` override runtime config only for keys declared in `runtimeConfig` at build time
-  (`public.site.indexable` is declared for that reason). `wrangler dev` lets `.env` override `vars`;
-  pass `--env-file` to check the values a deploy will really use.
+- Worker `vars` override runtime config only for keys declared in `runtimeConfig` at build time.
+  `wrangler dev` lets `.env` override `vars`; pass `--env-file` to check the values a deploy will
+  really use.
 - SEO: indexable pages are the home page, `/boleias/*` and the static texts; search results and
   trips are `noindex, follow` (trips expire in days, their value is the share preview). Each public
   page calls `defineOgImage('Page', { title, subtitle })` itself: an app-level default merges its
-  props into the trip image. Indexing stays closed while `NUXT_PUBLIC_SITE_INDEXABLE` is `"false"`.
+  props into the trip image. The site is always open to indexing; `/pesquisa`, `/entrar` and
+  `/publicar` are not in robots `disallow` on purpose, a crawler has to reach them to see `noindex`;
+  `routeRules` in `nuxt.config.ts` repeat it, otherwise the `X-Robots-Tag` header says `index`.
 - Login: Supabase Auth generates and checks the OTP, SMS go out through the `send-sms` hook in
   boleia-db (castbrick). `UiTurnstile` on `/entrar` yields a single-use token for every code request
   (`sendCode(phone, captchaToken)`); it renders only when `NUXT_PUBLIC_TURNSTILE_SITE_KEY` is set.

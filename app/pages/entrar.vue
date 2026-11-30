@@ -144,8 +144,8 @@ function back() {
     </div>
 
     <UiPageHeader
-      title="A tua próxima boleia começa aqui."
-      description="Entra ou cria a tua conta com o teu número de telemóvel."
+      title="A sua próxima boleia começa aqui."
+      description="Entre ou crie a sua conta com o seu número de telemóvel."
     />
 
     <UForm

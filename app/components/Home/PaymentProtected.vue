@@ -2,8 +2,8 @@
 withDefaults(defineProps<{ isCompact?: boolean }>(), { isCompact: false });
 
 const points = [
-  { icon: 'i-lucide-smartphone', title: 'Paga na app Multicaixa Express', text: 'Sem dinheiro vivo. O pagamento é confirmado em minutos.' },
-  { icon: 'i-lucide-shield-check', title: 'O dinheiro fica protegido', text: 'A Boleia guarda o valor até ao fim da viagem. O condutor só recebe depois de chegar.' },
+  { icon: 'i-lucide-smartphone', title: 'Pague na app Multicaixa Express', text: 'Sem dinheiro vivo. O pagamento é confirmado em minutos.' },
+  { icon: 'i-lucide-shield-check', title: 'O dinheiro fica protegido', text: 'A Boleia guarda o valor até ao fim da viagem. O condutor só recebe depois de chegar ao destino.' },
   { icon: 'i-lucide-undo-2', title: 'Reembolso se algo falhar', text: 'Se o condutor cancelar ou não aparecer, devolvemos tudo.' },
 ];
 </script>

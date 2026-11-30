@@ -19,6 +19,9 @@ watch(visibility, (state) => {
   }
 });
 
+// a guest gets the public page for drivers, not the sign-in redirect of /publicar
+const offerPath = computed(() => (user.value ? '/publicar' : '/condutores'));
+
 const menu = computed(() => [
   [
     { label: 'As minhas reservas', icon: 'i-lucide-ticket', to: '/conta/reservas' },
@@ -51,7 +54,7 @@ const menu = computed(() => [
         </UButton>
 
         <UButton
-          to="/publicar"
+          :to="offerPath"
           color="neutral"
           variant="ghost"
           icon="i-lucide-plus"
@@ -110,7 +113,7 @@ const menu = computed(() => [
         <UDropdownMenu
           :items="[
             { label: 'Encontrar boleia', icon: 'i-lucide-search', to: '/pesquisa' },
-            { label: 'Oferecer boleia', icon: 'i-lucide-plus', to: '/publicar' },
+            { label: 'Oferecer boleia', icon: 'i-lucide-plus', to: offerPath },
             { label: 'Como funciona', icon: 'i-lucide-circle-help', to: '/faq' },
           ]"
           :content="{ align: 'end' }"

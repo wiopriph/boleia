@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const links = HELP_PAGES;
+const links = [{ label: 'Para condutores', to: '/condutores' }, ...HELP_PAGES];
 </script>
 
 <template>
@@ -10,7 +10,7 @@ const links = HELP_PAGES;
           <AppLogo />
 
           <p class="mt-3 max-w-60 leading-relaxed text-muted">
-            Partilha o caminho.<br>Viaja por Angola em companhia.
+            Partilhe o caminho.<br>Viaje por Angola em companhia.
           </p>
         </div>
 

@@ -28,7 +28,7 @@ const links: SectionLink[] = [
           class="mt-0.5 size-5 shrink-0 text-primary"
         />
 
-        Viaja com confiança.<br>Conhece as nossas recomendações.
+        Viaje com confiança.<br>Conheça as nossas recomendações.
       </NuxtLink>
     </template>
 

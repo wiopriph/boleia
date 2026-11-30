@@ -70,7 +70,7 @@ async function onRequested() {
   <UiPage>
     <UiPageHeader
       title="Carteira"
-      description="Consulta os teus ganhos, levantamentos e movimentos."
+      description="Consulte os seus ganhos, levantamentos e movimentos."
     />
 
     <UCard class="mt-5">

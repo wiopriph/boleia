@@ -230,7 +230,7 @@ async function publish() {
     <div class="measure-form">
       <UiPageHeader
         title="Publicar viagem"
-        description="Partilha os lugares livres. Divide os custos do caminho."
+        description="Partilhe os lugares livres. Divida os custos do caminho."
       />
 
       <UAlert

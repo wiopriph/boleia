@@ -14,10 +14,19 @@ export default defineNuxtConfig({
     defaultLocale: 'pt-AO',
   },
 
-  // private areas: no indexing, no sitemap
+  // private areas: no crawling, no sitemap
   robots: {
-    // robots rules are prefix matches: '/conta' would also close /contactos
-    disallow: ['/conta/', '/admin', '/entrar', '/publicar', '/avaliar/', '/pesquisa', '/api/'],
+    // robots rules are prefix matches: '/conta' would also close /contactos.
+    // /pesquisa, /entrar and /publicar stay crawlable so that their noindex is seen
+    disallow: ['/conta/', '/admin', '/avaliar/', '/api/'],
+  },
+  // the X-Robots-Tag header of these pages has to say the same as their meta robots
+  routeRules: {
+    '/pesquisa': { robots: 'noindex, follow' },
+    '/viagem/**': { robots: 'noindex, follow' },
+    '/t/**': { robots: 'noindex, follow' },
+    '/entrar': { robots: 'noindex' },
+    '/publicar': { robots: 'noindex' },
   },
   sitemap: {
     exclude: ['/conta/**', '/admin/**', '/entrar', '/publicar', '/avaliar/**', '/pesquisa'],
@@ -43,8 +52,6 @@ export default defineNuxtConfig({
       supportEmail: '',
       // NUXT_PUBLIC_TURNSTILE_SITE_KEY: Cloudflare Turnstile on the login form; empty = no captcha
       turnstileSiteKey: '',
-      // declared so NUXT_PUBLIC_SITE_INDEXABLE=false can close indexing at runtime (Worker var)
-      site: { indexable: true },
     },
   },
 

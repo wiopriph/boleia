@@ -27,7 +27,7 @@ useRealtimeTripBookings(() => upcoming.value.map(trip => trip.id), () => {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <UiPageHeader
         title="As minhas viagens"
-        description="Gere as viagens que publicaste e os pedidos dos passageiros."
+        description="Acompanhe as viagens que publicou e os pedidos dos passageiros."
       />
 
       <UButton

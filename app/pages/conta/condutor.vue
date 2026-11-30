@@ -105,7 +105,7 @@ async function send() {
   <UiPage>
     <UiPageHeader
       title="Verificação de condutor"
-      description="Ganha a confiança dos passageiros com os teus documentos verificados."
+      description="Ganhe a confiança dos passageiros com os seus documentos verificados."
     />
 
     <p class="mt-1 text-muted">

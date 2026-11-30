@@ -57,7 +57,7 @@ async function reserve() {
 <template>
   <UCard>
     <h2 class="card-title mb-5">
-      A tua reserva
+      A sua reserva
     </h2>
 
     <template v-if="isOwnTrip">
@@ -134,7 +134,7 @@ async function reserve() {
         </UButton>
 
         <p class="mt-2 text-center text-xs text-muted">
-          Paga na Multicaixa Express. O dinheiro fica protegido até ao fim da viagem.
+          Pague na Multicaixa Express. O dinheiro fica protegido até ao fim da viagem.
         </p>
       </template>
 

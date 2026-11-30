@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const route = useRoute();
 const slug = String(route.params.slug ?? '');
-const { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips } = useRoutePages();
+const { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips, resolveAliasPath } = useRoutePages();
 
 // one path for both page kinds (spec section 12): a known route pair wins, then a city
 const { data: page } = await useAsyncData(`boleias:${slug}`, async () => {
@@ -27,20 +27,28 @@ const { data: page } = await useAsyncData(`boleias:${slug}`, async () => {
   }
 
   if (city) {
-    const [trips, routesFrom, routesTo] = await Promise.all([
+    const [trips, routesFrom, routesTo, text] = await Promise.all([
       fetchUpcomingTrips(city.slug),
       fetchRoutes('origin_slug', city.slug),
       fetchRoutes('destination_slug', city.slug),
+      queryCollection('cidades').path(routePath(city.slug))
+        .first(),
     ]);
 
-    return { kind: 'city' as const, city, trips, routesFrom, routesTo };
+    return { kind: 'city' as const, city, trips, routesFrom, routesTo, text };
   }
 
-  return null;
+  const aliasPath = await resolveAliasPath(slug);
+
+  return aliasPath ? { kind: 'alias' as const, path: aliasPath } : null;
 });
 
 if (!page.value) {
   throw createError({ statusCode: 404, fatal: true });
+}
+
+if (page.value.kind === 'alias') {
+  await navigateTo(page.value.path, { redirectCode: 301 });
 }
 
 const title = computed(() => {
@@ -52,7 +60,7 @@ const title = computed(() => {
     return `Boleias ${routeTitle(current.stat)}${price}`;
   }
 
-  return current ? `Boleias ${placeWith('de', current.city.slug, current.city.name)}: destinos e preços` : '';
+  return current?.kind === 'city' ? `Boleias ${placeWith('de', current.city.slug, current.city.name)}: destinos e preços` : '';
 });
 
 const description = computed(() => {
@@ -64,7 +72,7 @@ const description = computed(() => {
     return `Encontre e reserve boleias ${routeTitle(current.stat)}${duration ? `, cerca de ${duration} de carro` : ''}. Pagamento protegido com Multicaixa Express.`;
   }
 
-  return current ?
+  return current?.kind === 'city' ?
     `Boleias entre cidades com partida ${placeWith('de', current.city.slug, current.city.name)}: destinos, preços e próximas viagens. Pagamento protegido com Multicaixa Express.` :
     '';
 });
@@ -96,7 +104,7 @@ if (current.kind === 'route') {
       { name: `${stat.origin_name} para ${stat.destination_name}`, item: routePath(stat.origin_slug, stat.destination_slug) },
     ],
   })]);
-} else {
+} else if (current.kind === 'city') {
   const { city } = current;
 
   defineOgImage('Page', {
@@ -126,6 +134,7 @@ if (current.kind === 'route') {
   <BoleiasCityView
     v-else-if="page?.kind === 'city'"
     :city="page.city"
+    :text="page.text"
     :trips="page.trips"
     :routesFrom="page.routesFrom"
     :routesTo="page.routesTo"

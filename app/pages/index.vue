@@ -1,13 +1,76 @@
 <script setup lang="ts">
+import type { RouteStat } from '~/composables/useRoutePages';
+
+
 useSeoMeta({
-  title: 'Boleias entre cidades em Angola',
-  description: 'Encontre e reserve boleias entre cidades de Angola. Pagamento protegido com Multicaixa Express, condutores verificados.',
+  title: 'Boleias e viagens entre cidades de Angola',
+  description: 'Encontre e reserve boleias entre Luanda, Benguela, Huambo, Lubango e outras cidades de Angola. Pagamento protegido com Multicaixa Express.',
 });
 
 defineOgImage('Page', {
-  title: 'Viaja melhor. Partilha a boleia.',
+  title: 'Viaje melhor. Partilhe a boleia.',
   subtitle: 'Reserve um lugar com quem já vai fazer a viagem.',
 });
+
+type HomeRoute = Pick<RouteStat, 'origin_slug' | 'origin_name' | 'destination_slug' | 'destination_name' | 'trips_upcoming' | 'trips_30d' | 'min_price_kz'>;
+
+const POPULAR_LIMIT = 8;
+
+const db = useDb();
+
+const { data: routes } = await useAsyncData('home-routes', async (): Promise<HomeRoute[]> => {
+  const { data } = await db.from('route_stats')
+    .select('origin_slug, origin_name, destination_slug, destination_name, trips_upcoming, trips_30d, min_price_kz')
+    .order('origin_name')
+    .order('destination_name');
+
+  return data ?? [];
+});
+
+const popularRoutes = computed(() => [...routes.value ?? []]
+  .sort((first, second) => (second.trips_upcoming ?? 0) - (first.trips_upcoming ?? 0) ||
+    (second.trips_30d ?? 0) - (first.trips_30d ?? 0) ||
+    Number(second.origin_slug === CAPITAL_SLUG) - Number(first.origin_slug === CAPITAL_SLUG))
+  .slice(0, POPULAR_LIMIT));
+
+// every city that has a route, as origin or as destination
+const cities = computed(() => {
+  const bySlug = new Map<string, { slug: string, name: string, destinationsCount: number }>();
+
+  for (const route of routes.value ?? []) {
+    const origin = bySlug.get(route.origin_slug) ?? { slug: route.origin_slug, name: route.origin_name, destinationsCount: 0 };
+
+    origin.destinationsCount += 1;
+    bySlug.set(route.origin_slug, origin);
+
+    if (!bySlug.has(route.destination_slug)) {
+      bySlug.set(route.destination_slug, { slug: route.destination_slug, name: route.destination_name, destinationsCount: 0 });
+    }
+  }
+
+  const sorted = [...bySlug.values()].sort((first, second) => second.destinationsCount - first.destinationsCount || first.name.localeCompare(second.name, 'pt'));
+
+  return capitalFirst(sorted, city => city.slug);
+});
+
+const faq = [
+  {
+    question: 'Como funcionam as boleias entre cidades?',
+    answer: 'Condutores que já vão fazer uma viagem entre cidades publicam os lugares livres do carro. O passageiro reserva um lugar, paga com Multicaixa Express e viaja com o condutor, dividindo os custos do caminho.',
+  },
+  {
+    question: 'É seguro viajar de boleia?',
+    answer: 'O dinheiro fica guardado na Boleia até ao fim da viagem e cada reserva tem um PIN que prova quem viajou. Os condutores verificados enviaram documento de identificação, carta de condução e fotografia da viatura. Depois da viagem, passageiro e condutor avaliam-se um ao outro.',
+  },
+  {
+    question: 'Quanto custa uma boleia?',
+    answer: 'O preço por lugar é definido pelo condutor. Ao preço junta-se a taxa de serviço da Boleia, e o total aparece sempre antes de pagar.',
+  },
+  {
+    question: 'E se o condutor cancelar ou não aparecer?',
+    answer: 'Recebe o valor todo de volta, pelo mesmo meio de pagamento.',
+  },
+];
 </script>
 
 <template>
@@ -42,17 +105,17 @@ defineOgImage('Page', {
         <div class="relative flex min-h-64 items-center">
           <div class="relative z-10 max-w-2xl pb-8 sm:pb-10">
             <p class="eyebrow mb-4">
-              O teu caminho, em companhia
+              Viaje melhor. Partilhe a boleia.
             </p>
 
             <h1 class="text-[2rem] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-5xl">
-              Viaja melhor.<br>
+              Boleias e viagens partilhadas<br>
 
-              <span class="text-primary">Partilha a boleia.</span>
+              <span class="text-primary">em Angola.</span>
             </h1>
 
             <p class="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-              Encontra quem vai na mesma direcção.<br class="hidden sm:block"> Boleias entre cidades de Angola, com pagamento protegido.
+              Encontre quem vai na mesma direcção, entre Luanda, Benguela, Huambo, Lubango e outras cidades, com pagamento protegido.
             </p>
           </div>
         </div>
@@ -66,14 +129,14 @@ defineOgImage('Page', {
             <UIcon
               name="i-lucide-shield-check"
               class="size-4 shrink-0 text-primary"
-            /> O teu pagamento protegido até ao destino.
+            /> O seu dinheiro fica guardado até ao fim da viagem.
           </p>
 
           <NuxtLink
-            to="/publicar"
+            to="/condutores"
             class="inline-flex min-h-10 items-center gap-2 font-semibold text-primary hover:underline"
           >
-            Vais de carro? Oferece boleia <UIcon
+            Vai de carro? Ofereça boleia <UIcon
               name="i-lucide-arrow-up-right"
               class="size-4"
             />
@@ -83,9 +146,18 @@ defineOgImage('Page', {
     </section>
 
     <UContainer class="space-y-12 py-10 sm:space-y-16 sm:py-14">
-      <HomePopularRoutes />
+      <HomePopularRoutes :routes="popularRoutes" />
+
+      <HomeCities :cities="cities" />
+
+      <HomeHowItWorks />
 
       <HomePaymentProtected />
+
+      <BoleiasFaq
+        :items="faq"
+        class="measure-text"
+      />
 
       <section class="flex flex-col items-start justify-between gap-6 rounded-card border border-default bg-default p-6 sm:flex-row sm:items-center sm:p-8">
         <div class="flex items-start gap-4">
@@ -100,13 +172,13 @@ defineOgImage('Page', {
             </h2>
 
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              Partilha os lugares livres e divide os custos da viagem.
+              Vai de carro para outra cidade? Partilhe os lugares livres e divida os custos da viagem.
             </p>
           </div>
         </div>
 
         <UButton
-          to="/publicar"
+          to="/condutores"
           variant="outline"
           size="lg"
           trailingIcon="i-lucide-arrow-right"

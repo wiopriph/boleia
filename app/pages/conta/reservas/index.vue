@@ -25,7 +25,7 @@ useRealtimeBookings(() => {
   <UiPage>
     <UiPageHeader
       title="As minhas reservas"
-      description="Os teus lugares reservados e os detalhes de cada viagem."
+      description="Os seus lugares reservados e os detalhes de cada viagem."
     />
 
     <UTabs

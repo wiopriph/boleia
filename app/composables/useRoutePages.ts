@@ -62,7 +62,8 @@ export function useRoutePages() {
       .order('trips_upcoming', { ascending: false })
       .order(column === 'origin_slug' ? 'destination_name' : 'origin_name');
 
-    return data ?? [];
+    // the list shows the other end of the route
+    return capitalFirst(data ?? [], route => (column === 'origin_slug' ? route.destination_slug : route.origin_slug));
   }
 
   async function fetchUpcomingTrips(originSlug: string, destinationSlug?: string): Promise<TripRow[]> {
@@ -83,7 +84,52 @@ export function useRoutePages() {
     return data ?? [];
   }
 
-  return { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips };
+  // Other spellings of a place ("namibe" for Moçâmedes, "Luanda-Kuito") lead to the page of its slug.
+  // Returns the path to redirect to, or null when the address matches nothing.
+  async function resolveAliasPath(slug: string): Promise<string | null> {
+    const normalized = slug.toLowerCase();
+
+    if (!SLUG_PATTERN.test(normalized)) {
+      return null;
+    }
+
+    const { data } = await db.from('places')
+      .select('slug, aliases')
+      .eq('is_active', true)
+      .neq('kind', 'landmark');
+
+    const slugByAlias = new Map<string, string>();
+
+    for (const place of data ?? []) {
+      slugByAlias.set(place.slug, place.slug);
+
+      for (const alias of place.aliases) {
+        slugByAlias.set(slugify(alias), place.slug);
+      }
+    }
+
+    const city = slugByAlias.get(normalized);
+
+    if (city) {
+      return city === slug ? null : routePath(city);
+    }
+
+    const parts = normalized.split('-');
+
+    for (let index = 1; index < parts.length; index += 1) {
+      const origin = slugByAlias.get(parts.slice(0, index).join('-'));
+      const destination = slugByAlias.get(parts.slice(index).join('-'));
+      const candidate = origin && destination ? `${origin}-${destination}` : null;
+
+      if (candidate && candidate !== slug && await fetchRoute(candidate)) {
+        return routePath(origin!, destination);
+      }
+    }
+
+    return null;
+  }
+
+  return { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips, resolveAliasPath };
 }
 
 // trips of several days in one list: grouped by Luanda day, like the search results

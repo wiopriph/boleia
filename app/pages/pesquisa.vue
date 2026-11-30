@@ -88,7 +88,7 @@ defineOgImage('Page', {
     <div class="page-intro">
       <UContainer class="py-6 sm:py-8">
         <p class="eyebrow mb-4">
-          Encontra o teu caminho
+          Encontre o seu caminho
         </p>
 
         <SearchForm
@@ -102,7 +102,7 @@ defineOgImage('Page', {
       <template v-if="!params || !isRouteKnown">
         <UiPageHeader
           title="Encontrar boleia"
-          description="Escolhe o teu caminho e encontra uma viagem entre cidades."
+          description="Escolha o seu caminho e encontre uma viagem entre cidades."
           class="mb-6"
         />
 
