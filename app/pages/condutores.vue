@@ -121,7 +121,7 @@ const faq = [
               class="flex gap-4"
             >
               <span
-                class="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft font-semibold tabular-nums"
+                class="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary/10 font-semibold tabular-nums"
                 aria-hidden="true"
               >
                 {{ index + 1 }}

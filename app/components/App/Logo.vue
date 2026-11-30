@@ -2,13 +2,41 @@
   <NuxtLink
     to="/"
     aria-label="Boleia — página inicial"
-    class="inline-flex shrink-0 items-center gap-2 text-primary"
+    class="inline-flex shrink-0 text-default"
   >
-    <UIcon
-      name="i-lucide-car-front"
-      class="size-8"
-    />
+    <svg
+      :viewBox="`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`"
+      class="h-9 w-auto"
+      aria-hidden="true"
+    >
+      <rect
+        width="22"
+        height="100"
+        rx="11"
+        class="fill-brand-500"
+      />
 
-    <span class="text-[1.75rem] font-bold tracking-[-0.06em]">boleia<span class="text-accent">.</span></span>
+      <circle
+        cx="46"
+        cy="64"
+        r="25"
+        fill="none"
+        stroke-width="22"
+        class="stroke-brand-500"
+      />
+
+      <path
+        :d="LOGO_MARKING_PATH"
+        fill="none"
+        stroke="#fff"
+        stroke-width="3.4"
+        stroke-linecap="round"
+      />
+
+      <path
+        :d="LOGO_WORDMARK_PATH"
+        fill="currentColor"
+      />
+    </svg>
   </NuxtLink>
 </template>

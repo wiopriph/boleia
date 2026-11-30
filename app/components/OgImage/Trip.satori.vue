@@ -15,22 +15,47 @@ defineProps<{
 <template>
   <div
     class="flex flex-col"
-    style="width: 1200px; height: 600px; padding: 56px 72px; background: #ffffff; color: #192b29; font-family: Inter;"
+    style="width: 1200px; height: 600px; padding: 56px 72px; background: #ffffff; color: #0b3c45; font-family: Inter;"
   >
     <div class="flex items-center justify-between">
       <div class="flex items-center">
-        <span
-          class="font-bold"
-          style="font-size: 44px; letter-spacing: -2px; color: #087f70;"
-        >boleia</span>
+        <svg
+          width="170"
+          height="56"
+          :viewBox="`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`"
+        >
+          <rect
+            width="22"
+            height="100"
+            rx="11"
+            fill="#0c94c8"
+          />
 
-        <span
-          class="font-bold"
-          style="font-size: 44px; color: #f4b544;"
-        >.</span>
+          <circle
+            cx="46"
+            cy="64"
+            r="25"
+            fill="none"
+            stroke="#0c94c8"
+            stroke-width="22"
+          />
+
+          <path
+            :d="LOGO_MARKING_PATH"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="3.4"
+            stroke-linecap="round"
+          />
+
+          <path
+            :d="LOGO_WORDMARK_PATH"
+            fill="#0b3c45"
+          />
+        </svg>
       </div>
 
-      <span style="font-size: 28px; color: #60736b;">{{ day }}, {{ time }}</span>
+      <span style="font-size: 28px; color: #5a767a;">{{ day }}, {{ time }}</span>
     </div>
 
     <div
@@ -42,7 +67,7 @@ defineProps<{
         style="font-size: 76px; line-height: 1.1; letter-spacing: -2px;"
       >{{ origin }}</span>
 
-      <span style="font-size: 32px; line-height: 1.4; color: #60736b;">para</span>
+      <span style="font-size: 32px; line-height: 1.4; color: #5a767a;">para</span>
 
       <span
         class="font-bold"
@@ -57,18 +82,18 @@ defineProps<{
       <div class="flex flex-col">
         <span
           class="font-bold"
-          style="font-size: 56px; line-height: 1.1; color: #087f70;"
+          style="font-size: 56px; line-height: 1.1; color: #0b79a5;"
         >{{ price }}</span>
 
-        <span style="font-size: 26px; color: #60736b;">por lugar · {{ seats }}</span>
+        <span style="font-size: 26px; color: #5a767a;">por lugar · {{ seats }}</span>
       </div>
 
-      <span style="font-size: 26px; color: #3b5148;">Condutor: {{ driver }}</span>
+      <span style="font-size: 26px; color: #2a4e57;">Condutor: {{ driver }}</span>
     </div>
 
     <div
       class="flex"
-      style="position: absolute; left: 0; bottom: 0; width: 1200px; height: 12px; background: #087f70;"
+      style="position: absolute; left: 0; bottom: 0; width: 1200px; height: 12px; background: #0b79a5;"
     />
   </div>
 </template>

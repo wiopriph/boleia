@@ -12,32 +12,30 @@
 @theme static {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #eef8f5;
-  --color-brand-100: #d8efe7;
-  --color-brand-200: #b2dfd1;
-  --color-brand-300: #7bc6b3;
-  --color-brand-400: #43a894;
-  --color-brand-500: #21927e;
-  --color-brand-600: #087f70;
-  --color-brand-700: #075e54;
-  --color-brand-800: #0a4d45;
-  --color-brand-900: #0c3f39;
-  --color-brand-950: #052923;
+  /* brand-500 is the accent of the mobile app; 600 is the first shade that carries white text (4.9:1) */
+  --color-brand-50: #eef8fc;
+  --color-brand-100: #d8eff8;
+  --color-brand-200: #b0def1;
+  --color-brand-300: #78c7e6;
+  --color-brand-400: #3aacd9;
+  --color-brand-500: #0c94c8;
+  --color-brand-600: #0b79a5;
+  --color-brand-700: #0c6286;
+  --color-brand-800: #0e516e;
+  --color-brand-900: #0f445c;
+  --color-brand-950: #082c3e;
 
-  --color-stone-50: #f7f9f8;
-  --color-stone-100: #f0f4f2;
-  --color-stone-200: #e4eae7;
-  --color-stone-300: #cbd5d0;
-  --color-stone-400: #8a9b93;
-  --color-stone-500: #60736b;
-  --color-stone-600: #4c6158;
-  --color-stone-700: #3b5148;
-  --color-stone-800: #2b3f37;
-  --color-stone-900: #192b29;
-  --color-stone-950: #10201d;
-
-  --color-accent: #f4b544;
-  --color-accent-soft: #fdf3dc;
+  --color-stone-50: #f5f7f7;
+  --color-stone-100: #eff3f3;
+  --color-stone-200: #dde4e5;
+  --color-stone-300: #c3ced0;
+  --color-stone-400: #8a9a9c;
+  --color-stone-500: #5a767a;
+  --color-stone-600: #3f5f66;
+  --color-stone-700: #2a4e57;
+  --color-stone-800: #18434c;
+  --color-stone-900: #0b3c45;
+  --color-stone-950: #06272e;
 
   /* three radii for the whole interface: surfaces, controls, small inner parts */
   --radius-card: 1.125rem;
@@ -49,10 +47,10 @@
   color-scheme: light;
   --ui-primary: var(--color-brand-600);
   --ui-secondary: var(--color-brand-700);
-  --ui-success: var(--color-green-700);
-  --ui-warning: var(--color-amber-700);
-  --ui-error: var(--color-red-700);
-  --ui-info: var(--color-blue-700);
+  --ui-success: #18794e;
+  --ui-warning: #9a6200;
+  --ui-error: #c03448;
+  --ui-info: var(--color-brand-700);
   --ui-text: var(--color-stone-900);
   --ui-text-muted: var(--color-stone-500);
   --ui-text-dimmed: var(--color-stone-500);

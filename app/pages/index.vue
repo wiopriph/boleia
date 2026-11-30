@@ -166,7 +166,7 @@ const faq = [
 
       <section class="flex flex-col items-start justify-between gap-6 rounded-card border border-default bg-default p-6 sm:flex-row sm:items-center sm:p-8">
         <div class="flex items-start gap-4">
-          <span class="flex size-12 shrink-0 items-center justify-center rounded-control bg-accent-soft"><UIcon
+          <span class="flex size-12 shrink-0 items-center justify-center rounded-control bg-primary/10"><UIcon
             name="i-lucide-car-front"
             class="size-6 text-default"
           /></span>
