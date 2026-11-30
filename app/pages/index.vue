@@ -17,12 +17,17 @@ type HomeRoute = Pick<RouteStat, 'origin_slug' | 'origin_name' | 'destination_sl
 const POPULAR_LIMIT = 8;
 
 const db = useDb();
+const { ensureLoaded: loadPlaces } = usePlaces();
 
 const { data: routes } = await useAsyncData('home-routes', async (): Promise<HomeRoute[]> => {
-  const { data } = await db.from('route_stats')
-    .select('origin_slug, origin_name, destination_slug, destination_name, trips_upcoming, trips_30d, min_price_kz')
-    .order('origin_name')
-    .order('destination_name');
+  // the search form needs the list of places: asked for here, it does not cost a round of its own
+  const [{ data }] = await Promise.all([
+    db.from('route_stats')
+      .select('origin_slug, origin_name, destination_slug, destination_name, trips_upcoming, trips_30d, min_price_kz')
+      .order('origin_name')
+      .order('destination_name'),
+    loadPlaces(),
+  ]);
 
   return data ?? [];
 });
