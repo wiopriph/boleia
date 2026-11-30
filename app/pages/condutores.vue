@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import fuelScene from '~/assets/illustrations/drivers-fuel.svg?raw';
+
+
 const title = 'Oferecer boleia em Angola: divida os custos da viagem';
 const description = 'Vai de carro para outra cidade? Publique os lugares livres na Boleia, leve passageiros que vão no mesmo sentido e receba o valor de cada lugar depois da viagem.';
 
@@ -57,13 +60,21 @@ const faq = [
 
 <template>
   <div>
-    <section class="page-intro">
-      <UContainer class="py-6 sm:py-8">
-        <UiPageHeader
-          eyebrow="Para condutores"
-          title="Ofereça boleia e divida os custos da viagem"
-          :description="description"
-        />
+    <UiHero :svg="fuelScene">
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-4">
+          Para condutores
+        </p>
+
+        <h1 class="text-[2rem] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-5xl">
+          Ofereça boleia e divida <br class="hidden sm:inline">
+
+          <span class="text-primary">os custos da viagem</span>
+        </h1>
+
+        <p class="mt-5 max-w-md text-base leading-relaxed text-toned sm:text-lg">
+          Vai de carro para outra cidade? Publique os lugares livres e leve passageiros que vão no mesmo sentido.
+        </p>
 
         <UButton
           to="/publicar"
@@ -73,42 +84,42 @@ const faq = [
         >
           Publicar viagem
         </UButton>
-      </UContainer>
-    </section>
+      </div>
+    </UiHero>
 
-    <UiPage>
+    <UiPage class="space-y-12 sm:space-y-16">
+      <section>
+        <h2 class="section-title">
+          Porquê oferecer boleia
+        </h2>
+
+        <ul class="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-8">
+          <li
+            v-for="reason in reasons"
+            :key="reason.title"
+            class="flex gap-4 sm:block"
+          >
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary/10 sm:mb-4">
+              <UIcon
+                :name="reason.icon"
+                class="size-5 text-primary"
+              />
+            </span>
+
+            <div>
+              <h3 class="text-sm font-semibold sm:text-base">
+                {{ reason.title }}
+              </h3>
+
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                {{ reason.text }}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <UiSplit>
-        <section>
-          <h2 class="section-title">
-            Porquê oferecer boleia
-          </h2>
-
-          <ul class="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-8">
-            <li
-              v-for="reason in reasons"
-              :key="reason.title"
-              class="flex gap-4 sm:block"
-            >
-              <span class="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary/8 sm:mb-4">
-                <UIcon
-                  :name="reason.icon"
-                  class="size-5 text-primary"
-                />
-              </span>
-
-              <div>
-                <h3 class="text-sm font-semibold sm:text-base">
-                  {{ reason.title }}
-                </h3>
-
-                <p class="mt-1.5 text-sm leading-relaxed text-muted">
-                  {{ reason.text }}
-                </p>
-              </div>
-            </li>
-          </ul>
-        </section>
-
         <section>
           <h2 class="section-title">
             Como publicar uma viagem
@@ -140,11 +151,6 @@ const faq = [
           </ol>
         </section>
 
-        <BoleiasFaq
-          :items="faq"
-          class="measure-text"
-        />
-
         <template #aside>
           <UCard>
             <h2 class="card-title">
@@ -170,39 +176,35 @@ const faq = [
               </li>
             </ul>
           </UCard>
-
-          <UCard>
-            <h2 class="card-title">
-              Antes de publicar
-            </h2>
-
-            <nav
-              aria-label="Regras e pagamentos"
-              class="-mx-2 mt-3 space-y-1"
-            >
-              <UButton
-                to="/regras"
-                icon="i-lucide-scroll-text"
-                variant="ghost"
-                color="neutral"
-                class="w-full justify-start"
-              >
-                Regras para condutores
-              </UButton>
-
-              <UButton
-                to="/pagamentos-e-reembolsos"
-                icon="i-lucide-wallet"
-                variant="ghost"
-                color="neutral"
-                class="w-full justify-start"
-              >
-                Pagamentos e levantamentos
-              </UButton>
-            </nav>
-          </UCard>
         </template>
       </UiSplit>
+
+      <div class="measure-text space-y-5">
+        <BoleiasFaq :items="faq" />
+
+        <nav
+          aria-label="Regras e pagamentos"
+          class="flex flex-wrap gap-2"
+        >
+          <UButton
+            to="/regras"
+            icon="i-lucide-scroll-text"
+            variant="soft"
+            color="neutral"
+          >
+            Regras para condutores
+          </UButton>
+
+          <UButton
+            to="/pagamentos-e-reembolsos"
+            icon="i-lucide-wallet"
+            variant="soft"
+            color="neutral"
+          >
+            Pagamentos e levantamentos
+          </UButton>
+        </nav>
+      </div>
     </UiPage>
   </div>
 </template>

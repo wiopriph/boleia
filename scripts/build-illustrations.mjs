@@ -2,6 +2,7 @@
 // scripts/illustrations/, never the SVG files. Run: node scripts/build-illustrations.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { fuelStationScene } from './illustrations/drivers.mjs';
 import { emptyRoadScene } from './illustrations/empty.mjs';
 import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
@@ -14,6 +15,7 @@ const SCENES = {
   'hero-scene': heroScene,
   'error-not-found': notFoundScene,
   'error-broken': brokenScene,
+  'drivers-fuel': fuelStationScene,
   'empty-road': emptyRoadScene,
   'landscapes': landscapeSprite,
   'footer-skyline': footerSkyline,

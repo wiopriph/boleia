@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import heroScene from '~/assets/illustrations/hero-scene.svg?raw';
 import type { RouteStat } from '~/composables/useRoutePages';
 
 
@@ -80,7 +81,7 @@ const faq = [
 
 <template>
   <div>
-    <HomeHero>
+    <UiHero :svg="heroScene">
       <div class="max-w-2xl">
         <p class="eyebrow mb-4">
           Viaje melhor. Partilhe a boleia.
@@ -121,7 +122,7 @@ const faq = [
           </NuxtLink>
         </div>
       </template>
-    </HomeHero>
+    </UiHero>
 
     <UContainer class="space-y-12 py-10 sm:space-y-16 sm:py-14">
       <HomePopularRoutes :routes="popularRoutes" />

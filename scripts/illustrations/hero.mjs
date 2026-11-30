@@ -7,11 +7,11 @@ const VAN_X = 44;
 const CAR_X = 218;
 const DEPTH = 400;
 // (left x, bottom y, width): the first two are the painter's, the rest fill wide screens
-const CLOUDS = [
+export const HERO_CLOUDS = [
   [-55, -192, 180], [291, -140, 150], [-330, -150, 130], [-610, -205, 170], [-900, -165, 140],
   [575, -200, 170], [800, -150, 120], [1080, -185, 160], [1350, -155, 130],
 ];
-const STARS = [
+export const HERO_STARS = [
   [16, -199, 1, 0.6], [373, -209, 1, 0.6], [110, -136, 0.8, 0.5], [314, -133, 0.9, 0.55], [205, -248, 1.1, 0.7], [62, -282, 0.8, 0.5],
   [338, -292, 0.9, 0.6], [-90, -230, 1.2, 0.8], [-170, -150, 0.8, 0.5], [-250, -285, 0.9, 0.6], [-345, -215, 0.7, 0.45],
   [-440, -140, 1, 0.7], [-520, -262, 0.9, 0.55], [-640, -180, 0.8, 0.5], [-760, -240, 1.1, 0.7], [-880, -150, 0.7, 0.45],
@@ -26,9 +26,9 @@ export function heroScene() {
     .join('');
 
   // the sun sits in the gap between the mesas
-  return scene(NAME, -150, 110, stars(STARS) +
+  return scene(NAME, -150, 110, stars(HERO_STARS) +
     orb(NAME, 214, -0.58 * SKYLINE - 4, 14) +
-    CLOUDS.map(cloud).join('') +
+    HERO_CLOUDS.map(cloud).join('') +
     landscape(NAME, extent) +
     road(extent.left, extent.right) +
     ground(extent, DEPTH) +

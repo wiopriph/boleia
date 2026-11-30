@@ -14,6 +14,7 @@ the header's right edge.
 | --- | --- | --- |
 | Page | `UiPage` | every public page |
 | Section with navigation | `UiSectionShell` + `UiPage` | `/conta/*`, `/publicar`, `/avaliar/*` (through `AppAccountNav` in the layout), `/admin/*` |
+| Hero | `UiHero` with a scene, then `UiPage` | home page, `/condutores` |
 | Intro band | `<section class="page-intro"><UContainer class="py-6 sm:py-8">` | search form on `/pesquisa`, `/boleias/*` |
 | Centered message | `UContainer` with `max-w-md` | `/entrar`, error and "not found" screens only |
 
@@ -88,7 +89,8 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   class `scene`, which sets the palette (`app/assets/css/scene.css`). Day and night differ only in
   those variables, so a scene follows the theme by itself.
 - A new scene is built from the existing pieces first; a new piece takes its colors from the palette.
-- Scenes in use: the home page hero (`HomeHero`), the error page (`error.vue`: the road ends at a
+- Scenes in use: the hero of a landing page (`UiHero`: the candongueiro and the car on the home
+  page, the car at a filling station on `/condutores`), the error page (`error.vue`: the road ends at a
   barrier for 404, a broken-down car for anything else), the skyline above the footer (`AppFooter`,
   a pattern, so it crosses any width), the background of the social images.
 - An empty state can carry a spot instead of its icon (`UiEmptyState` with `scene`): a small picture
