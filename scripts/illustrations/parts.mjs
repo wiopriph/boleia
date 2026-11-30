@@ -344,3 +344,9 @@ export function ground(extent, depth) {
 export function scene(name, viewTop, viewBottom, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${viewTop} ${SCENE_WIDTH} ${viewBottom - viewTop}" preserveAspectRatio="xMidYMax meet" overflow="visible" focusable="false"><defs>${baobabSymbol(name)}</defs>${body}</svg>\n`;
 }
+
+// A spot: a small picture of a fixed shape, drawn from its top left corner, with no sky of its own.
+// It lies on whatever is behind it, so it suits an empty state, where a second landscape would be too much.
+export function spot(name, width, height, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" focusable="false"><defs>${baobabSymbol(name)}</defs>${body}</svg>\n`;
+}

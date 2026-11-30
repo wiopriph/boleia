@@ -91,9 +91,10 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
 - Scenes in use: the home page hero (`HomeHero`), the error page (`error.vue`: the road ends at a
   barrier for 404, a broken-down car for anything else), the skyline above the footer (`AppFooter`,
   a pattern, so it crosses any width), the background of the social images.
-- An empty state can carry a scene instead of its icon: `UiEmptyState` with `scene` shows it as a
-  band across the top of the card. In use: the search with no trips (the empty road, a signpost
-  and luggage at the roadside).
+- An empty state can carry a spot instead of its icon (`UiEmptyState` with `scene`): a small picture
+  of a fixed shape with no sky and no frame, an island of ground with its objects. A landscape across
+  the card was tried and dropped: on a wide screen it repeats like wallpaper and the objects get
+  lost. In use: the search with no trips (a piece of road, a signpost and luggage on the verge).
 - Route cards with a picture show the landscape of the region the route leads to: coast, plateau,
   serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
   city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once
