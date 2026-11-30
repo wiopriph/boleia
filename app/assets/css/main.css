@@ -62,6 +62,32 @@
   --ui-container: 1200px;
 }
 
+/* dark surfaces and text are the mobile app's; the class comes from the script in <head> (utils/theme.ts) */
+.dark {
+  color-scheme: dark;
+  --ui-primary: var(--color-brand-400);
+  --ui-secondary: var(--color-brand-300);
+  --ui-success: #3fb37f;
+  --ui-warning: #e5a93d;
+  --ui-error: #f0707f;
+  --ui-info: var(--color-brand-300);
+  --ui-text: #ebf3f4;
+  --ui-text-highlighted: #f5fafa;
+  --ui-text-toned: #b9c8ca;
+  --ui-text-muted: #8fa4a6;
+  --ui-text-dimmed: #8fa4a6;
+  --ui-text-inverted: #141414;
+  --ui-bg: #1c1f1f;
+  --ui-bg-muted: #141414;
+  --ui-bg-elevated: #242828;
+  --ui-bg-accented: #2e3333;
+  --ui-bg-inverted: #ebf3f4;
+  --ui-border: #2e3333;
+  --ui-border-muted: #262a2a;
+  --ui-border-accented: #4a5252;
+  --ui-border-inverted: #ebf3f4;
+}
+
 @layer base {
   body {
     background: var(--ui-bg-muted);

@@ -23,10 +23,11 @@ export default defineAppConfig({
         },
       },
       compoundVariants: [
+        // the same blue button with white text in both themes
         {
           color: 'primary',
           variant: 'solid',
-          class: 'hover:bg-secondary active:bg-secondary',
+          class: 'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-700 disabled:bg-brand-600 aria-disabled:bg-brand-600',
         },
         // icon-only buttons are as wide as they are high, so they line up with the controls
         { square: true, size: 'xs', class: 'min-w-8' },
@@ -95,7 +96,7 @@ export default defineAppConfig({
         footer: 'px-5 py-4 sm:px-6',
       },
     },
-    modal: { slots: { content: 'rounded-card shadow-lg', overlay: 'bg-stone-950/40', title: 'text-lg font-semibold' } },
+    modal: { slots: { content: 'rounded-card shadow-lg', overlay: 'bg-stone-950/40 dark:bg-black/60', title: 'text-lg font-semibold' } },
     alert: { slots: { root: 'rounded-control' } },
     badge: { slots: { base: 'rounded-md font-medium' } },
     skeleton: { base: 'rounded-card' },

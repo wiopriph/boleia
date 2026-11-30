@@ -12,6 +12,7 @@ const READY_CALLBACK = '__boleiaTurnstileReady';
 const token = defineModel<string>({ default: '' });
 
 const siteKey = useRuntimeConfig().public.turnstileSiteKey;
+const { isDark } = useTheme();
 const container = ref<HTMLElement | null>(null);
 
 let widgetId: string | null = null;
@@ -29,7 +30,7 @@ function render() {
 
   widgetId = turnstile.render(container.value, {
     'sitekey': siteKey,
-    'theme': 'light',
+    'theme': isDark.value ? 'dark' : 'light',
     'language': 'pt',
     'size': 'flexible',
     'callback': (value: string) => {

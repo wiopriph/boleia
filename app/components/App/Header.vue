@@ -22,6 +22,17 @@ watch(visibility, (state) => {
 // a guest gets the public page for drivers, not the sign-in redirect of /publicar
 const offerPath = computed(() => (user.value ? '/publicar' : '/condutores'));
 
+const { menuItems: themeItems } = useTheme();
+
+const mobileMenu = computed(() => [
+  [
+    { label: 'Encontrar boleia', icon: 'i-lucide-search', to: '/pesquisa' },
+    { label: 'Oferecer boleia', icon: 'i-lucide-plus', to: offerPath.value },
+    { label: 'Como funciona', icon: 'i-lucide-circle-help', to: '/faq' },
+  ],
+  [{ label: 'Tema', type: 'label' as const }, ...themeItems.value],
+]);
+
 const menu = computed(() => [
   [
     { label: 'As minhas reservas', icon: 'i-lucide-ticket', to: '/conta/reservas' },
@@ -72,6 +83,9 @@ const menu = computed(() => [
       </nav>
 
       <div class="flex items-center gap-1 sm:gap-2">
+        <!-- below lg the header has no room for it: the phone menu and the footer carry the switch -->
+        <AppThemeMenu class="hidden lg:inline-flex" />
+
         <UChip
           v-if="user"
           :show="unreadCount > 0"
@@ -111,11 +125,7 @@ const menu = computed(() => [
         </UButton>
 
         <UDropdownMenu
-          :items="[
-            { label: 'Encontrar boleia', icon: 'i-lucide-search', to: '/pesquisa' },
-            { label: 'Oferecer boleia', icon: 'i-lucide-plus', to: offerPath },
-            { label: 'Como funciona', icon: 'i-lucide-circle-help', to: '/faq' },
-          ]"
+          :items="mobileMenu"
           :content="{ align: 'end' }"
         >
           <UButton

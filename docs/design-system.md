@@ -52,11 +52,37 @@ a page (a day in a list, a block of a dashboard). Money and times use `tabular-n
 
 ## Color
 
-- `primary` (brand green) for the one primary action, links and active navigation.
+The palette is the mobile app's (`boleia_app`, `lib/core/theme/tokens.dart`): one blue accent, teal-grey
+neutrals. Tokens live in `main.css`, light values in `:root`, dark ones in `.dark`.
+
+- `primary` (brand blue) for the one primary action, links and active navigation. `brand-500`
+  (`#0c94c8`) is the accent of the logo and the illustration; white text needs `brand-600`, so the
+  solid primary button is `brand-600` in both themes and links are `brand-600` on light, `brand-400` on dark.
 - `neutral` (stone) for text, borders, secondary and ghost buttons.
 - `success`, `warning`, `error`, `info` only for states, always with words next to them.
 - Page background `bg-muted`, surfaces `bg-default`, quiet blocks `bg-elevated`.
-- `accent` (amber) is decorative: the logo dot and illustration tiles. Not for states or actions.
+- Illustration tiles (icon or number in a square) are `bg-primary/10`. There is no second accent.
+- Never a color of the scale by hand (`bg-white`, `text-stone-700`): only the semantic classes, they
+  follow the theme. The exception is a surface that has to stay white, like the payment QR code.
+
+## Theme
+
+Light and dark. `<html>` gets the class `dark` from a script in `<head>` (`utils/theme.ts`) before
+the first paint, so the page never flashes. The rule: the choice made with the switch (kept in
+`localStorage`) wins; without a choice the theme is dark when the system asks for it or when it is
+night in Luanda (18:00 to 06:00). The switch is `AppThemeMenu`: in the header from `lg`, in the phone
+menu, and in the footer.
+
+- The server does not know the theme: its HTML is the same for everyone. A template never branches
+  on `useTheme().isDark`; it shows both variants and lets `dark:` classes pick one.
+- Every new screen is checked in both themes.
+
+## Illustration
+
+The home page hero is the road scene of the mobile app, drawn as inline SVG (`HomeHero`). The file
+`app/assets/illustrations/hero-scene.svg` is written by `node scripts/build-hero-scene.mjs`, a port of
+the app's painter; edit the script, never the file. Day and night differ only in the `--hero-*`
+variables of `Home/Hero.vue`.
 
 ## Shape and space
 

@@ -82,6 +82,11 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
 - Login: Supabase Auth generates and checks the OTP, SMS go out through the `send-sms` hook in
   boleia-db (castbrick). `UiTurnstile` on `/entrar` yields a single-use token for every code request
   (`sendCode(phone, captchaToken)`); it renders only when `NUXT_PUBLIC_TURNSTILE_SITE_KEY` is set.
+- Theme: `ui.colorMode` stays `false`; the class `dark` on `<html>` comes from our own script in `<head>`
+  (`utils/theme.ts`: switch, then system, then night in Luanda) and `plugins/theme.client.ts` keeps it
+  in step. The server renders one HTML for both themes, so templates use `dark:` classes and never
+  `useTheme().isDark`. Details in `docs/design-system.md`.
 - nuxt-og-image: templates live in `app/components/OgImage/<Name>.satori.vue` (the renderer suffix is
   required), pages call `defineOgImage('<Name>', props)`; in satori stack blocks with fixed margins,
-  `justify-between` over the full height clips the bottom.
+  `justify-between` over the full height clips the bottom. A component nested in a template renders
+  nothing: the logo is inlined in each one (paths from `utils/logo.ts`).

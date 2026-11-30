@@ -34,12 +34,16 @@ const links = [{ label: 'Para condutores', to: '/condutores' }, ...HELP_PAGES];
           © {{ new Date().getFullYear() }} Boleia
         </p>
 
-        <p class="inline-flex items-center gap-1.5">
-          <UIcon
-            name="i-lucide-globe"
-            class="size-3.5"
-          /> Angola · Português
-        </p>
+        <div class="flex items-center gap-3">
+          <p class="inline-flex items-center gap-1.5">
+            <UIcon
+              name="i-lucide-globe"
+              class="size-3.5"
+            /> Angola · Português
+          </p>
+
+          <AppThemeMenu hasLabel />
+        </div>
       </div>
     </UContainer>
   </footer>
