@@ -89,20 +89,6 @@
   /* content narrower than the page keeps the page's left edge: single-task forms and long text */
   .measure-form { @apply w-full max-w-xl; }
   .measure-text { @apply w-full max-w-3xl; }
-  .home-hero-scrim {
-    background:
-      linear-gradient(to top, var(--ui-bg) 5%, color-mix(in srgb, var(--ui-bg) 0%, transparent) 85%),
-      linear-gradient(to right, var(--ui-bg) 10%, color-mix(in srgb, var(--ui-bg) 92%, transparent) 42%, color-mix(in srgb, var(--ui-bg) 8%, transparent) 85%);
-  }
-
-  @media (max-width: 639px) {
-    .home-hero-scrim {
-      background:
-        linear-gradient(to bottom, color-mix(in srgb, var(--ui-bg) 18%, transparent), var(--ui-bg) 22rem),
-        linear-gradient(to right, color-mix(in srgb, var(--ui-bg) 94%, transparent) 5%, color-mix(in srgb, var(--ui-bg) 55%, transparent));
-    }
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

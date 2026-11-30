@@ -80,52 +80,25 @@ const faq = [
 
 <template>
   <div>
-    <section class="relative isolate overflow-hidden border-b border-default bg-default">
-      <picture
-        class="pointer-events-none absolute inset-x-0 top-0 -z-20 h-88 sm:h-full"
-        aria-hidden="true"
-      >
-        <source
-          media="(max-width: 767px)"
-          srcset="/images/angola-road-mobile.webp"
-        >
+    <HomeHero>
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-4">
+          Viaje melhor. Partilhe a boleia.
+        </p>
 
-        <img
-          src="/images/angola-road.webp"
-          alt=""
-          width="1536"
-          height="1024"
-          fetchpriority="high"
-          decoding="async"
-          class="h-full w-full object-cover object-[75%_60%] sm:object-[center_60%]"
-        >
-      </picture>
+        <h1 class="text-[2rem] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-5xl">
+          Boleias e viagens partilhadas<br>
 
-      <div
-        class="home-hero-scrim pointer-events-none absolute inset-0 -z-10"
-        aria-hidden="true"
-      />
+          <span class="text-primary">em Angola.</span>
+        </h1>
 
-      <UContainer class="pb-8 pt-10 sm:pb-12 sm:pt-16">
-        <div class="relative flex min-h-64 items-center">
-          <div class="relative z-10 max-w-2xl pb-8 sm:pb-10">
-            <p class="eyebrow mb-4">
-              Viaje melhor. Partilhe a boleia.
-            </p>
+        <p class="mt-5 max-w-md text-base leading-relaxed text-toned sm:text-lg">
+          Encontre quem vai na mesma direcção, entre Luanda, Benguela, Huambo, Lubango e outras cidades, com pagamento protegido.
+        </p>
+      </div>
 
-            <h1 class="text-[2rem] font-semibold leading-[1.12] tracking-[-0.04em] sm:text-5xl">
-              Boleias e viagens partilhadas<br>
-
-              <span class="text-primary">em Angola.</span>
-            </h1>
-
-            <p class="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-              Encontre quem vai na mesma direcção, entre Luanda, Benguela, Huambo, Lubango e outras cidades, com pagamento protegido.
-            </p>
-          </div>
-        </div>
-
-        <div class="relative rounded-card border border-default bg-default p-4 sm:p-5">
+      <template #search>
+        <div class="rounded-card border border-default bg-default p-4 sm:p-5">
           <SearchForm isCompact />
         </div>
 
@@ -147,8 +120,8 @@ const faq = [
             />
           </NuxtLink>
         </div>
-      </UContainer>
-    </section>
+      </template>
+    </HomeHero>
 
     <UContainer class="space-y-12 py-10 sm:space-y-16 sm:py-14">
       <HomePopularRoutes :routes="popularRoutes" />
