@@ -77,3 +77,6 @@ live in `public/images`; there are no external image requests or new packages.
 The mobile hero is about 57 KB and the three shared card images total about
 143 KB. Checked again at 320, 375, 430, 768, 1024 and 1440px with no horizontal
 page overflow; the responsive hero source switches at the intended breakpoint.
+
+December 2026: the photographs and `docs/image-assets.json` are gone. The hero and the route cards
+are drawn now, see "Illustration" in `docs/design-system.md`.

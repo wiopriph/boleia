@@ -8,21 +8,11 @@ type RouteItem = Pick<RouteStat, 'origin_slug' | 'origin_name' | 'destination_sl
 withDefaults(defineProps<{
   routes: RouteItem[]
   show?: 'both' | 'origin' | 'destination'
+  // a landscape on every card; the page then has to hold `UiLandscapeSprite`
   withImages?: boolean
   // one column, for a side column
   isStacked?: boolean
 }>(), { show: 'both', withImages: false, isStacked: false });
-
-// Decorative scenes, not photos of route endpoints. Keep other route lists compact.
-function routeImage(route: RouteItem) {
-  const highlandCities = ['huambo', 'lubango'];
-
-  if (highlandCities.includes(route.destination_slug)) {
-    return '/images/angola-highlands.webp';
-  }
-
-  return highlandCities.includes(route.origin_slug) ? '/images/angola-road-card.webp' : '/images/angola-coast.webp';
-}
 </script>
 
 <template>
@@ -39,16 +29,12 @@ function routeImage(route: RouteItem) {
         class="surface-link group h-full text-sm"
         :class="withImages ? 'flex overflow-hidden p-0 sm:block' : ''"
       >
-        <img
+        <!-- the landscape of the region the route leads to -->
+        <UiLandscape
           v-if="withImages"
-          :src="routeImage(route)"
-          alt=""
-          width="640"
-          height="427"
-          loading="lazy"
-          decoding="async"
-          class="h-28 w-24 shrink-0 object-cover sm:w-full"
-        >
+          :landscape="landscapeOf(route.destination_slug)"
+          class="h-28 w-24 shrink-0 sm:w-full"
+        />
 
         <div
           class="flex flex-wrap items-center justify-between gap-3"

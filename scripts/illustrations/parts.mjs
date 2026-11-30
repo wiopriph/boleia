@@ -81,7 +81,7 @@ function roundedRectPath(left, top, right, bottom, radius) {
 }
 
 // Catmull-Rom spline through the points, as cubic segments after the first point
-function spline(points) {
+export function spline(points) {
   let data = '';
 
   for (let index = 0; index < points.length - 1; index += 1) {
@@ -97,7 +97,7 @@ function spline(points) {
 }
 
 // every second tile is mirrored: neighbours meet at the same point and the repeat is harder to see
-function tileX(tile, positionX) {
+export function tileX(tile, positionX) {
   return (tile % 2 === 0 ? positionX : TILE_MIRROR_AXIS - positionX) + tile * TILE_WIDTH;
 }
 
@@ -127,7 +127,7 @@ export function extentOf(tiles) {
 }
 
 // smooth ridge through the points, filled down to the floor
-function ridge(points, extent, floor, color) {
+export function ridge(points, extent, floor, color) {
   const line = [[extent.left, points[0][1]], ...points, [extent.right, points.at(-1)[1]]];
 
   return path(`M${extent.left} ${num(floor)}L${extent.left} ${num(line[0][1])}${spline(line)}L${extent.right} ${num(floor)}Z`, color);
@@ -160,7 +160,7 @@ function shrub([positionX, groundY, size]) {
 }
 
 // baobab in a 100-unit tall box: bottle trunk, short thick branches, a flat crown of leaf clumps
-function baobabSymbol(scene) {
+export function baobabSymbol(scene) {
   const trunk = '<path d="M-21 0C-15 -5 -19 -28 -15 -42C-12 -52 -9 -57 -8 -63L8 -63C9 -57 12 -52 15 -42C19 -28 15 -5 21 0Z" style="fill:var(--wood)"/>';
   const branches = [[-6, -40, -84, -26, -64, 6.5], [-3, -20, -97, -10, -80, 6], [1, 3, -102, 1, -84, 6], [4, 23, -95, 11, -80, 6], [6, 42, -80, 27, -64, 6.5]]
     .map(([startX, endX, endY, controlX, controlY, thickness]) => `<path d="M${startX} -60Q${controlX} ${controlY} ${endX} ${endY}" style="fill:none;stroke:var(--wood);stroke-width:${thickness};stroke-linecap:round"/>`)
@@ -172,7 +172,7 @@ function baobabSymbol(scene) {
   return `<g id="${scene}-baobab">${trunk}${branches}${clumps}</g>`;
 }
 
-function baobab(scene, positionX, baseY, height, wood, leaf, isMirrored = false) {
+export function baobab(scene, positionX, baseY, height, wood, leaf, isMirrored = false) {
   const scale = height / 100;
 
   return `<use href="#${scene}-baobab" transform="translate(${num(positionX)} ${num(baseY)}) scale(${num(isMirrored ? -scale : scale)} ${num(scale)})" style="--wood:var(--scene-${wood});--leaf:var(--scene-${leaf})"/>`;
@@ -283,28 +283,38 @@ export function stars(list) {
   return `<g class="scene-night" ${paint('star')}>${dots}</g>`;
 }
 
-// mesas, hills and the verge with their baobabs; `hasNearBaobab(tile, index)` drops a tree that is in the way
-export function landscape(scene, extent, hasNearBaobab = () => true) {
+// the far flat-topped mesas, cut at `floor`
+export function mesas(extent, floor = 30) {
   const mesaRidge = tiled(MESA_RIDGE, extent.tiles);
   const mesaEdge = -mesaRidge[0][1] * SKYLINE;
-  const mesas = roundedPolygon(
-    [[extent.left, 30], [extent.left, mesaEdge], ...mesaRidge.map(([positionX, height]) => [positionX, -height * SKYLINE]), [extent.right, mesaEdge], [extent.right, 30]],
+
+  return path(roundedPolygon(
+    [[extent.left, floor], [extent.left, mesaEdge], ...mesaRidge.map(([positionX, height]) => [positionX, -height * SKYLINE]), [extent.right, mesaEdge], [extent.right, floor]],
     [0, 0, ...mesaRidge.map(entry => entry[2]), 0, 0],
-  );
-  const farBaobabs = extent.tiles
+  ), 'mesa');
+}
+
+// the rolling hills in front of the mesas
+export function hills(extent, floor = 30) {
+  return ridge(tiled(HILL_RIDGE, extent.tiles).map(([positionX, height]) => [positionX, -height * SKYLINE]), extent, floor, 'hills');
+}
+
+// one small baobab on the hills of every tile
+export function farBaobabs(scene, extent) {
+  return extent.tiles
     .map(tile => baobab(scene, tileX(tile, FAR_BAOBAB[0]), FAR_BAOBAB[1], FAR_BAOBAB[2], 'tree-far', 'tree-far'))
     .join('');
+}
+
+// mesas, hills and the verge with their baobabs; `hasNearBaobab(tile, index)` drops a tree that is in the way
+export function landscape(scene, extent, hasNearBaobab = () => true) {
   const nearBaobabs = extent.tiles
     .flatMap(tile => NEAR_BAOBABS
       .filter((entry, index) => hasNearBaobab(tile, index))
       .map(([positionX, baseY, height, isMirrored]) => baobab(scene, tileX(tile, positionX), baseY, height, 'trunk', 'crown', tile % 2 === 0 ? isMirrored : !isMirrored)))
     .join('');
 
-  return path(mesas, 'mesa') +
-    ridge(tiled(HILL_RIDGE, extent.tiles).map(([positionX, height]) => [positionX, -height * SKYLINE]), extent, 30, 'hills') +
-    farBaobabs +
-    ridge(tiled(VERGE_RIDGE, extent.tiles), extent, 0, 'hills-near') +
-    nearBaobabs;
+  return mesas(extent) + hills(extent) + farBaobabs(scene, extent) + ridge(tiled(VERGE_RIDGE, extent.tiles), extent, 0, 'hills-near') + nearBaobabs;
 }
 
 // the road band with its edge, side line and centre dashes

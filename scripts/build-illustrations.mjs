@@ -4,12 +4,14 @@ import { writeFileSync } from 'node:fs';
 
 import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { heroScene } from './illustrations/hero.mjs';
+import { landscapeSprite } from './illustrations/landscapes.mjs';
 
 
 const SCENES = {
   'hero-scene': heroScene,
   'error-not-found': notFoundScene,
   'error-broken': brokenScene,
+  'landscapes': landscapeSprite,
 };
 
 for (const [name, build] of Object.entries(SCENES)) {

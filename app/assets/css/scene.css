@@ -40,6 +40,13 @@
   --scene-speed-line: rgb(162 190 196 / 0.6);
   --scene-shadow: rgb(0 0 0 / 0.18);
   --scene-smoke: #a9b8bc;
+  --scene-sea: #8cc9e0;
+  --scene-foam: rgb(255 255 255 / 0.85);
+  --scene-track: #f4efe2;
+  --scene-forest: #5e9a7c;
+  --scene-dune: #f1e7d0;
+  --scene-day-opacity: 1;
+  --scene-night-opacity: 0;
 }
 
 .dark .scene {
@@ -81,6 +88,13 @@
   --scene-speed-line: rgb(124 168 172 / 0.4);
   --scene-shadow: rgb(0 0 0 / 0.35);
   --scene-smoke: #4c585c;
+  --scene-sea: #1c333c;
+  --scene-foam: rgb(124 168 172 / 0.45);
+  --scene-track: #55676a;
+  --scene-forest: #2a4440;
+  --scene-dune: #2b363a;
+  --scene-day-opacity: 0;
+  --scene-night-opacity: 1;
 }
 
 .scene-art svg {

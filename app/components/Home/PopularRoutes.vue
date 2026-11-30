@@ -13,6 +13,8 @@ defineProps<{
       Rotas populares
     </h2>
 
+    <UiLandscapeSprite />
+
     <BoleiasRouteList
       :routes="routes"
       withImages
