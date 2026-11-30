@@ -57,6 +57,11 @@ export function stroke(data, color, width) {
   return `<path d="${data}" style="fill:none;stroke:var(--scene-${color});stroke-width:${width};stroke-linecap:round;stroke-linejoin:round"/>`;
 }
 
+// a light shape with a dark outline: sign boards and the like
+export function outlined(data, fill, line, width = 1.4) {
+  return `<path d="${data}" style="fill:var(--scene-${fill});stroke:var(--scene-${line});stroke-width:${width};stroke-linejoin:round"/>`;
+}
+
 // closed polygon with each corner rounded by its own radius
 export function roundedPolygon(points, radii) {
   let data = '';

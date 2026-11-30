@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import emptyRoad from '~/assets/illustrations/empty-road.svg?raw';
 import type { SearchParams } from '~/composables/useSearch';
 import type { TimeOfDay } from '~/utils/trip';
 
@@ -219,7 +220,7 @@ defineOgImage('Page', {
 
         <UiEmptyState
           v-else
-          icon="i-lucide-calendar-x"
+          :scene="emptyRoad"
           title="Sem boleias nesta data"
           description="Experimente os dias à volta ou volte mais tarde: os condutores publicam até ao próprio dia."
           class="mt-8"

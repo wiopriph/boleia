@@ -97,6 +97,11 @@
   --scene-night-opacity: 1;
 }
 
+/* the sky behind a scene that does not draw its own */
+.scene-sky {
+  background: linear-gradient(to bottom, var(--scene-sky-top), var(--scene-sky-horizon));
+}
+
 .scene-art svg {
   display: block;
   width: 100%;

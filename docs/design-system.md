@@ -91,6 +91,9 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
 - Scenes in use: the home page hero (`HomeHero`), the error page (`error.vue`: the road ends at a
   barrier for 404, a broken-down car for anything else), the skyline above the footer (`AppFooter`,
   a pattern, so it crosses any width), the background of the social images.
+- An empty state can carry a scene instead of its icon: `UiEmptyState` with `scene` shows it as a
+  band across the top of the card. In use: the search with no trips (the empty road, a signpost
+  and luggage at the roadside).
 - Route cards with a picture show the landscape of the region the route leads to: coast, plateau,
   serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
   city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once
@@ -121,7 +124,8 @@ padding comes from the `UCard` defaults (20px, 24px from `sm`).
 - Surfaces are `UCard`. A link that looks like a card uses `.surface-link`.
 - Page header: `UiPageHeader` (title, description, action slot). A back link goes above it as a
   `UButton variant="link" color="neutral"` with `i-lucide-arrow-left`.
-- Empty and "nothing found" states: `UiEmptyState` with an icon, a title and at most one action.
+- Empty and "nothing found" states: `UiEmptyState` with an icon or a scene (see Illustration), a
+  title and at most one action.
 - Phone fields: `UiPhoneInput` (fixed `+244`, 9 digits grouped by three, a pasted country code is
   dropped). Never a plain `UInput type="tel"`.
 - One solid primary button per screen. Others are `soft`, `outline` or `ghost`; destructive actions

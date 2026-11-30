@@ -2,6 +2,7 @@
 // scripts/illustrations/, never the SVG files. Run: node scripts/build-illustrations.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { emptyRoadScene } from './illustrations/empty.mjs';
 import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
 import { heroScene } from './illustrations/hero.mjs';
@@ -13,6 +14,7 @@ const SCENES = {
   'hero-scene': heroScene,
   'error-not-found': notFoundScene,
   'error-broken': brokenScene,
+  'empty-road': emptyRoadScene,
   'landscapes': landscapeSprite,
   'footer-skyline': footerSkyline,
   'og-scene': () => withDayPalette(ogScene()),
