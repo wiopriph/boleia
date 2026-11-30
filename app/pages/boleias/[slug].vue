@@ -1,41 +1,27 @@
 <script setup lang="ts">
 const route = useRoute();
 const slug = String(route.params.slug ?? '');
-const { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips, resolveAliasPath } = useRoutePages();
+const { fetchPage, resolveAliasPath } = useRoutePages();
 
-// one path for both page kinds (spec section 12): a known route pair wins, then a city
+// one path for both page kinds (spec section 12): a known route pair wins, then a city.
+// Both texts live under the same path, so they are asked for together with the data, not after it.
 const { data: page } = await useAsyncData(`boleias:${slug}`, async () => {
-  const [stat, city] = await Promise.all([fetchRoute(slug), fetchCity(slug)]);
+  const path = routePath(slug);
 
-  if (stat) {
-    const [trips, fromOrigin, fromDestination, text] = await Promise.all([
-      fetchUpcomingTrips(stat.origin_slug, stat.destination_slug),
-      fetchRoutes('origin_slug', stat.origin_slug),
-      fetchRoutes('origin_slug', stat.destination_slug),
-      queryCollection('rotas').path(routePath(stat.origin_slug, stat.destination_slug))
-        .first(),
-    ]);
+  const [found, routeText, cityText] = await Promise.all([
+    fetchPage(slug),
+    queryCollection('rotas').path(path)
+      .first(),
+    queryCollection('cidades').path(path)
+      .first(),
+  ]);
 
-    return {
-      kind: 'route' as const,
-      stat,
-      trips,
-      text,
-      reverse: fromDestination.find(item => item.destination_slug === stat.origin_slug) ?? null,
-      otherRoutes: fromOrigin.filter(item => item.destination_slug !== stat.destination_slug),
-    };
+  if (found?.kind === 'route') {
+    return { ...found, text: routeText };
   }
 
-  if (city) {
-    const [trips, routesFrom, routesTo, text] = await Promise.all([
-      fetchUpcomingTrips(city.slug),
-      fetchRoutes('origin_slug', city.slug),
-      fetchRoutes('destination_slug', city.slug),
-      queryCollection('cidades').path(routePath(city.slug))
-        .first(),
-    ]);
-
-    return { kind: 'city' as const, city, trips, routesFrom, routesTo, text };
+  if (found?.kind === 'city') {
+    return { ...found, text: cityText };
   }
 
   const aliasPath = await resolveAliasPath(slug);

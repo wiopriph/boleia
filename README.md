@@ -25,5 +25,6 @@ secret key to Supabase (Authentication -> Attack Protection -> Turnstile). Put t
 first and enable it in Supabase second. Once Supabase enforces it, every client has to send a token:
 the Flutter app, `scripts/edge-smoke.sh --cloud` and any OTP request made by hand. Add `localhost` to
 the widget hostnames for local development.
-Static texts (`content/`) are served by `@nuxt/content` from the D1 binding `DB`; wrangler created the
-database `boleia-content` on the first deploy and finds it by name afterwards.
+Static texts (`content/`) are served by `@nuxt/content` from the D1 binding `DB`: the database
+`boleia-content-eu`, created by hand in Western Europe and bound by id in `wrangler.jsonc`. The Worker
+itself runs next to Supabase (`placement`, AWS London), not next to the visitor.

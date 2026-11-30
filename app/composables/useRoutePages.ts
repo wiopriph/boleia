@@ -6,26 +6,38 @@ import type { Views } from '~~/types/rpc';
 export type RouteStat = Views<'route_stats'>;
 export type RouteCity = Pick<Place, 'slug' | 'name' | 'province'>;
 
+export type RoutePage =
+  { kind: 'route', stat: RouteStat, trips: TripRow[], reverse: RouteStat | null, otherRoutes: RouteStat[] } |
+  { kind: 'city', city: RouteCity, trips: TripRow[], routesFrom: RouteStat[], routesTo: RouteStat[] };
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIPS_LIMIT = 10;
+
+// Place slugs contain hyphens ("porto-amboim"), so every hyphen is a possible split point.
+function splitPairs(slug: string): [string, string][] {
+  const parts = slug.split('-');
+
+  return parts.slice(1).map((_, index) => [parts.slice(0, index + 1).join('-'), parts.slice(index + 1).join('-')]);
+}
+
+function pairFilter([origin, destination]: [string, string]): string {
+  return `and(origin_slug.eq.${origin},destination_slug.eq.${destination})`;
+}
+
+// busiest first, then by the name of the other end of the route, the capital on top
+function sortRoutes(routes: RouteStat[], otherEnd: 'origin' | 'destination'): RouteStat[] {
+  const sorted = [...routes].sort((first, second) => (second.trips_upcoming ?? 0) - (first.trips_upcoming ?? 0) ||
+    first[`${otherEnd}_name`].localeCompare(second[`${otherEnd}_name`], 'pt'));
+
+  return capitalFirst(sorted, route => route[`${otherEnd}_slug`]);
+}
 
 // Data of the SEO pages /boleias/<origem>-<destino> and /boleias/<origem> (spec section 12).
 export function useRoutePages() {
   const db = useDb();
 
-  // Place slugs contain hyphens ("porto-amboim"), so every hyphen is a possible split point.
   async function fetchRoute(slug: string): Promise<RouteStat | null> {
-    if (!SLUG_PATTERN.test(slug)) {
-      return null;
-    }
-
-    const parts = slug.split('-');
-    const candidates = parts.slice(1).map((_, index) => {
-      const origin = parts.slice(0, index + 1).join('-');
-      const destination = parts.slice(index + 1).join('-');
-
-      return `and(origin_slug.eq.${origin},destination_slug.eq.${destination})`;
-    });
+    const candidates = SLUG_PATTERN.test(slug) ? splitPairs(slug).map(pairFilter) : [];
 
     if (!candidates.length) {
       return null;
@@ -40,48 +52,62 @@ export function useRoutePages() {
     return data;
   }
 
-  async function fetchCity(slug: string): Promise<RouteCity | null> {
+  // The whole page in one round of parallel queries: on the server every extra round is another trip to the database.
+  async function fetchPage(slug: string): Promise<RoutePage | null> {
     if (!SLUG_PATTERN.test(slug)) {
       return null;
     }
 
-    const { data } = await db.from('places')
-      .select('slug, name, province')
-      .eq('slug', slug)
-      .eq('is_active', true)
-      .neq('kind', 'landmark')
-      .maybeSingle();
+    const pairs = splitPairs(slug);
+    const slugs = [...new Set([slug, ...pairs.flat()])].join(',');
+    const tripFilters = [`origin_slug.eq.${slug}`, ...pairs.map(pairFilter)];
 
-    return data;
-  }
+    const [routesResult, cityResult, tripsResult] = await Promise.all([
+      db.from('route_stats')
+        .select('*')
+        .or(`origin_slug.in.(${slugs}),destination_slug.in.(${slugs})`),
+      db.from('places')
+        .select('slug, name, province')
+        .eq('slug', slug)
+        .eq('is_active', true)
+        .neq('kind', 'landmark')
+        .maybeSingle(),
+      db.from('trips_public')
+        .select('*')
+        .or(tripFilters.join(','))
+        .gt('departure_at', new Date().toISOString())
+        .order('departure_at')
+        .order('id')
+        .limit(TRIPS_LIMIT),
+    ]);
 
-  async function fetchRoutes(column: 'origin_slug' | 'destination_slug', slug: string): Promise<RouteStat[]> {
-    const { data } = await db.from('route_stats')
-      .select('*')
-      .eq(column, slug)
-      .order('trips_upcoming', { ascending: false })
-      .order(column === 'origin_slug' ? 'destination_name' : 'origin_name');
+    const routes = routesResult.data ?? [];
+    const trips = tripsResult.data ?? [];
+    const stat = routes.find(route => pairs.some(([origin, destination]) => route.origin_slug === origin && route.destination_slug === destination));
 
-    // the list shows the other end of the route
-    return capitalFirst(data ?? [], route => (column === 'origin_slug' ? route.destination_slug : route.origin_slug));
-  }
-
-  async function fetchUpcomingTrips(originSlug: string, destinationSlug?: string): Promise<TripRow[]> {
-    let query = db.from('trips_public')
-      .select('*')
-      .eq('origin_slug', originSlug)
-      .gt('departure_at', new Date().toISOString());
-
-    if (destinationSlug) {
-      query = query.eq('destination_slug', destinationSlug);
+    if (stat) {
+      return {
+        kind: 'route',
+        stat,
+        trips: trips.filter(trip => trip.origin_slug === stat.origin_slug && trip.destination_slug === stat.destination_slug),
+        reverse: routes.find(route => route.origin_slug === stat.destination_slug && route.destination_slug === stat.origin_slug) ?? null,
+        otherRoutes: sortRoutes(routes.filter(route => route.origin_slug === stat.origin_slug && route.destination_slug !== stat.destination_slug), 'destination'),
+      };
     }
 
-    const { data } = await query
-      .order('departure_at')
-      .order('id')
-      .limit(TRIPS_LIMIT);
+    const city = cityResult.data;
 
-    return data ?? [];
+    if (!city) {
+      return null;
+    }
+
+    return {
+      kind: 'city',
+      city,
+      trips: trips.filter(trip => trip.origin_slug === city.slug),
+      routesFrom: sortRoutes(routes.filter(route => route.origin_slug === city.slug), 'destination'),
+      routesTo: sortRoutes(routes.filter(route => route.destination_slug === city.slug), 'origin'),
+    };
   }
 
   // Other spellings of a place ("namibe" for Moçâmedes, "Luanda-Kuito") lead to the page of its slug.
@@ -129,7 +155,7 @@ export function useRoutePages() {
     return null;
   }
 
-  return { fetchRoute, fetchCity, fetchRoutes, fetchUpcomingTrips, resolveAliasPath };
+  return { fetchPage, resolveAliasPath };
 }
 
 // trips of several days in one list: grouped by Luanda day, like the search results

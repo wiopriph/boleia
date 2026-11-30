@@ -8,9 +8,13 @@
     "directory": "./.output/public/",
     "binding": "ASSETS"
   },
-  // @nuxt/content storage; without database_id wrangler creates the database on the first deploy
+  // Supabase lives in AWS London: the server code runs next to it instead of next to the visitor,
+  // so a page pays for one long hop, not for one per query. Static files still come from the nearest location.
+  "placement": { "region": "aws:eu-west-2" },
+  // @nuxt/content storage, created in Western Europe (`d1 create --location weur`) to sit next to the Worker;
+  // the texts are loaded into it by the first request after a deploy
   "d1_databases": [
-    { "binding": "DB", "database_name": "boleia-content" }
+    { "binding": "DB", "database_name": "boleia-content-eu", "database_id": "22dee7a9-5bfd-4256-9d92-1dfa6ff81baf" }
   ],
   "observability": { "enabled": true },
   // variables added in the dashboard survive a deploy; the ones below still win by name

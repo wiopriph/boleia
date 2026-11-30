@@ -56,6 +56,9 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
   A new collection in `content.config.ts` needs a restart of the dev server. `/boleias/<alias>` (other
   spellings from `places.aliases`, upper case) answers 301 to the page of the slug. `@nuxt/content` uses D1 (binding `DB`) on Workers
   and `node:sqlite` locally; on the server import `queryCollection` from `@nuxt/content/server`.
+- The Worker runs in London next to Supabase (`placement` in `wrangler.jsonc`), the content D1 is in
+  Western Europe for the same reason. A page should load its data in one round of parallel queries
+  (`useRoutePages.fetchPage`): every extra round is one more trip to the database.
 - robots `disallow` entries are prefix matches: `/conta` also closes `/contactos`, so it is `/conta/`.
 - The Workers build of nuxt-og-image needs `@resvg/resvg-wasm`; `@resvg/resvg-js` only serves local dev.
 - Admin (`/admin/*`, `useAdmin`): reads go through RLS (`is_admin()` sees every row, `my_bookings`
