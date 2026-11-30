@@ -66,11 +66,7 @@ function routeImage(route: RouteItem) {
             class="inline-flex items-center gap-3 text-muted"
             :class="withImages ? 'w-full justify-between' : ''"
           >
-            <span>
-              <template v-if="route.trips_upcoming && route.min_price_kz">desde {{ formatKz(route.min_price_kz) }}</template>
-
-              <template v-else>sem viagens marcadas</template>
-            </span>
+            <span>{{ routePriceFrom(route) || 'sem viagens marcadas' }}</span>
 
             <UIcon
               name="i-lucide-arrow-up-right"

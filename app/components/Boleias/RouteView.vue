@@ -14,6 +14,34 @@ const props = defineProps<{
 
 const title = computed(() => routeTitle(props.stat));
 const duration = computed(() => formatDuration(props.stat.minutes));
+const priceFrom = computed(() => routePriceFrom(props.stat));
+const fromOrigin = computed(() => placeWith('de', props.stat.origin_slug, props.stat.origin_name));
+const endpoints = computed(() => `${props.stat.origin_name} para ${props.stat.destination_name}`);
+
+const seoTitle = computed(() => `Boleias ${title.value}${priceFrom.value ? ` ${priceFrom.value}` : ''}`);
+
+const seoDescription = computed(() => `Encontre e reserve boleias ${title.value}${duration.value ? `, cerca de ${duration.value} de carro` : ''}. Pagamento protegido com Multicaixa Express.`);
+
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+});
+
+defineOgImage('Page', {
+  title: endpoints.value,
+  subtitle: [priceFrom.value ? `${priceFrom.value} por lugar` : '', duration.value ? `cerca de ${duration.value} de carro` : ''].filter(Boolean).join(' · ') || 'Boleias com pagamento protegido',
+});
+
+useSchemaOrg([defineBreadcrumb({
+  itemListElement: [
+    { name: 'Início', item: '/' },
+    { name: `Boleias ${fromOrigin.value}`, item: cityPath(props.stat.origin_slug) },
+    { name: endpoints.value, item: routePath(props.stat.origin_slug, props.stat.destination_slug) },
+  ],
+})]);
 
 const searchInitial = computed(() => ({
   from: props.stat.origin_slug,
@@ -24,8 +52,8 @@ const searchInitial = computed(() => ({
 const facts = computed(() => {
   const items: { label: string, value: string }[] = [];
 
-  if (props.stat.trips_upcoming && props.stat.min_price_kz) {
-    items.push({ label: 'Preço por lugar', value: `desde ${formatKz(props.stat.min_price_kz)}` });
+  if (priceFrom.value) {
+    items.push({ label: 'Preço por lugar', value: priceFrom.value });
   } else if (props.stat.price_hint_kz) {
     // price_hint_kz is a hand-set reference, not a statistic of trips
     items.push({ label: 'Preço indicativo por lugar', value: `cerca de ${formatKz(props.stat.price_hint_kz)}` });
@@ -50,10 +78,10 @@ const faq = computed(() => {
   const items: { question: string, answer: string }[] = [];
   const feeNote = 'Ao preço junta-se a taxa de serviço, mostrada antes de pagar.';
 
-  if (props.stat.trips_upcoming && props.stat.min_price_kz) {
+  if (priceFrom.value) {
     items.push({
       question: `Quanto custa uma boleia ${title.value}?`,
-      answer: `As viagens marcadas custam desde ${formatKz(props.stat.min_price_kz)} por lugar. ${feeNote}`,
+      answer: `As viagens marcadas custam ${priceFrom.value} por lugar. ${feeNote}`,
     });
   } else if (props.stat.price_hint_kz) {
     items.push({
@@ -93,10 +121,10 @@ const faq = computed(() => {
     <section class="page-intro">
       <UContainer class="py-6 sm:py-8">
         <NuxtLink
-          :to="routePath(stat.origin_slug)"
+          :to="cityPath(stat.origin_slug)"
           class="text-sm text-muted transition-colors hover:text-primary"
         >
-          Boleias {{ placeWith('de', stat.origin_slug, stat.origin_name) }}
+          Boleias {{ fromOrigin }}
         </NuxtLink>
 
         <h1 class="page-title mt-2">
@@ -205,7 +233,7 @@ const faq = computed(() => {
 
             <template v-if="otherRoutes.length">
               <h3 class="group-label mt-5">
-                Com partida {{ placeWith('de', stat.origin_slug, stat.origin_name) }}
+                Com partida {{ fromOrigin }}
               </h3>
 
               <BoleiasRouteList

@@ -54,9 +54,11 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
 - Static pages are markdown in `content/paginas/<slug>.md` (rendered by `app/pages/[slug].vue`), optional
   route texts in `content/rotas/<origem>/<destino>.md`, optional city texts in `content/cidades/<cidade>.md`.
   A new collection in `content.config.ts` needs a restart of the dev server. A city is `/boleias/<origem>`,
-  a route is `/boleias/<origem>/<destino>`: two pages, the address says which one it is. Other spellings
-  (`places.aliases`, upper case) and the old route address `/boleias/<origem>-<destino>` answer 301 to
-  the page of the slugs (`resolveAliasPath`, asked only on a miss). `@nuxt/content` uses D1 (binding `DB`) on Workers
+  a route is `/boleias/<origem>/<destino>`: two pages, the address says which one it is (`cityPath`,
+  `routePath` in `shared/utils`, the sitemap uses them too). The page only loads the data; head and
+  markup live in `Boleias/CityView.vue` and `Boleias/RouteView.vue`. Other spellings (`places.aliases`,
+  upper case) and the old route address `/boleias/<origem>-<destino>` answer 301 to the page of the
+  slugs (`usePlaceAliases`, asked only on a miss). `@nuxt/content` uses D1 (binding `DB`) on Workers
   and `node:sqlite` locally; on the server import `queryCollection` from `@nuxt/content/server`.
 - The Worker runs in London next to Supabase (`placement` in `wrangler.jsonc`), the content D1 is in
   Western Europe for the same reason. A page should load its data in one round of parallel queries
@@ -73,8 +75,8 @@ Manual test cases and the 15-minute pre-deploy check: `docs/test-plan.md`.
   really use.
 - SEO: indexable pages are the home page, `/boleias/*` and the static texts; search results and
   trips are `noindex, follow` (trips expire in days, their value is the share preview). Each public
-  page calls `defineOgImage('Page', { title, subtitle })` itself: an app-level default merges its
-  props into the trip image. The site is always open to indexing; `/pesquisa`, `/entrar` and
+  page calls `defineOgImage('Page', { title, subtitle })` itself (for `/boleias/*` its view component
+  does): an app-level default merges its props into the trip image. The site is always open to indexing; `/pesquisa`, `/entrar` and
   `/publicar` are not in robots `disallow` on purpose, a crawler has to reach them to see `noindex`;
   `routeRules` in `nuxt.config.ts` repeat it, otherwise the `X-Robots-Tag` header says `index`.
 - Login: Supabase Auth generates and checks the OTP, SMS go out through the `send-sms` hook in

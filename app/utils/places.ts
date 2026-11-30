@@ -41,6 +41,14 @@ export function capitalFirst<Item>(items: Item[], slugOf: (item: Item) => string
   return [...items.filter(item => slugOf(item) === CAPITAL_SLUG), ...items.filter(item => slugOf(item) !== CAPITAL_SLUG)];
 }
 
-export function routePath(originSlug: string, destinationSlug?: string): string {
-  return destinationSlug ? `/boleias/${originSlug}/${destinationSlug}` : `/boleias/${originSlug}`;
+const PLACE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// a segment of the address goes into a PostgREST filter string as is: anything else is turned away before a query
+export function isPlaceSlug(value: string): boolean {
+  return PLACE_SLUG_PATTERN.test(value);
+}
+
+// "desde 8 000 Kz", or nothing: the lowest price says something only while the route has trips to book
+export function routePriceFrom(route: { trips_upcoming: number | null, min_price_kz: number | null }): string {
+  return route.trips_upcoming && route.min_price_kz ? `desde ${formatKz(route.min_price_kz)}` : '';
 }

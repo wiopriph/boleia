@@ -14,6 +14,30 @@ const props = defineProps<{
 
 const fromCity = computed(() => placeWith('de', props.city.slug, props.city.name));
 const toCity = computed(() => placeWith('para', props.city.slug, props.city.name));
+
+const seoTitle = computed(() => `Boleias ${fromCity.value}: destinos e preços`);
+
+const seoDescription = computed(() => `Boleias entre cidades com partida ${fromCity.value}: destinos, preços e próximas viagens. Pagamento protegido com Multicaixa Express.`);
+
+useSeoMeta({
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
+  ogType: 'website',
+});
+
+defineOgImage('Page', {
+  title: `Boleias ${fromCity.value}`,
+  subtitle: 'Destinos, preços e próximas viagens',
+});
+
+useSchemaOrg([defineBreadcrumb({
+  itemListElement: [
+    { name: 'Início', item: '/' },
+    { name: `Boleias ${fromCity.value}`, item: cityPath(props.city.slug) },
+  ],
+})]);
 </script>
 
 <template>

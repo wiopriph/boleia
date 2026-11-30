@@ -14,7 +14,7 @@ defineProps<{ cities: { slug: string, name: string, destinationsCount: number }[
         :key="city.slug"
       >
         <NuxtLink
-          :to="routePath(city.slug)"
+          :to="cityPath(city.slug)"
           class="surface-link h-full text-sm"
         >
           <span class="font-medium">Boleias {{ placeWith('de', city.slug, city.name) }}</span>

@@ -1,3 +1,4 @@
+import type { TripRow } from '~/composables/useSearch';
 import type { Enums } from '~~/types/rpc';
 
 
@@ -72,4 +73,22 @@ export function tripsCountLabel(count: number | null | undefined): string {
   const total = count ?? 0;
 
   return total === 1 ? '1 viagem' : `${total} viagens`;
+}
+
+// trips of several days in one list: grouped by Luanda day
+export function groupTripsByDay(trips: TripRow[]) {
+  const groups: { day: string, items: TripRow[] }[] = [];
+
+  for (const trip of trips) {
+    const day = toLuandaDateString(trip.departure_at);
+    const last = groups.at(-1);
+
+    if (last?.day === day) {
+      last.items.push(trip);
+    } else {
+      groups.push({ day, items: [trip] });
+    }
+  }
+
+  return groups;
 }
