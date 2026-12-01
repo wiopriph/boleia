@@ -97,6 +97,12 @@
   --scene-night-opacity: 1;
 }
 
+/* the second landscape of a picture: one sun or one moon is enough */
+.scene.scene-no-orb {
+  --scene-orb: transparent;
+  --scene-orb-glow: transparent;
+}
+
 .scene-art svg {
   display: block;
   width: 100%;

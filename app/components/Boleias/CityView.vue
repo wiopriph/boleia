@@ -30,13 +30,24 @@ useSchemaOrg([defineBreadcrumb({
   <div>
     <section class="page-intro">
       <UContainer class="py-6 sm:py-8">
-        <h1 class="page-title">
-          Boleias {{ fromCity }}
-        </h1>
+        <UiLandscapeSprite />
 
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Viagens entre cidades com partida {{ fromCity }} e boleias {{ toCity }}, com pagamento protegido por Multicaixa Express.
-        </p>
+        <div class="grid items-center gap-x-6 gap-y-5 sm:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <BoleiasPostcard
+            :origin="city.slug"
+            class="sm:order-last"
+          />
+
+          <div>
+            <h1 class="page-title">
+              Boleias {{ fromCity }}
+            </h1>
+
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+              Viagens entre cidades com partida {{ fromCity }} e boleias {{ toCity }}, com pagamento protegido por Multicaixa Express.
+            </p>
+          </div>
+        </div>
 
         <SearchForm
           :initial="{ from: city.slug }"

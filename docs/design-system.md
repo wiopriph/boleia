@@ -105,6 +105,10 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
   city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once
   and every card is a `UiLandscape` that points into it.
+- A city page and a route page carry a postcard next to the title (`BoleiasPostcard`, above the
+  title on a phone): the landscape of the city's region, or the landscape of the origin and of the
+  destination cut along a slant, with the road and the car over both (`journey-road.svg`). Two
+  cities of one region share one picture. The second landscape hides its sun (`scene-no-orb`).
 - Inside `<use>` and inside a gradient or a pattern a class of the page does not reach the drawing,
   only inherited variables do: day and night parts of the sprite switch through the
   `--scene-day-opacity` and `--scene-night-opacity` variables, and a block that defines a gradient

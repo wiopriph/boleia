@@ -106,31 +106,43 @@ const faq = computed(() => {
   <div>
     <section class="page-intro">
       <UContainer class="py-6 sm:py-8">
-        <NuxtLink
-          :to="cityPath(stat.origin_slug)"
-          class="text-sm text-muted transition-colors hover:text-primary"
-        >
-          Boleias {{ fromOrigin }}
-        </NuxtLink>
+        <UiLandscapeSprite />
 
-        <h1 class="page-title mt-2">
-          Boleias {{ title }}
-        </h1>
+        <div class="grid items-center gap-x-6 gap-y-5 sm:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <BoleiasPostcard
+            :origin="stat.origin_slug"
+            :destination="stat.destination_slug"
+            class="sm:order-last"
+          />
 
-        <dl class="mt-4 flex flex-wrap gap-x-10 gap-y-3">
-          <div
-            v-for="fact in facts"
-            :key="fact.label"
-          >
-            <dt class="text-xs text-muted">
-              {{ fact.label }}
-            </dt>
+          <div>
+            <NuxtLink
+              :to="cityPath(stat.origin_slug)"
+              class="text-sm text-muted transition-colors hover:text-primary"
+            >
+              Boleias {{ fromOrigin }}
+            </NuxtLink>
 
-            <dd class="font-semibold">
-              {{ fact.value }}
-            </dd>
+            <h1 class="page-title mt-2">
+              Boleias {{ title }}
+            </h1>
+
+            <dl class="mt-4 flex flex-wrap gap-x-10 gap-y-3">
+              <div
+                v-for="fact in facts"
+                :key="fact.label"
+              >
+                <dt class="text-xs text-muted">
+                  {{ fact.label }}
+                </dt>
+
+                <dd class="font-semibold">
+                  {{ fact.value }}
+                </dd>
+              </div>
+            </dl>
           </div>
-        </dl>
+        </div>
 
         <SearchForm
           :initial="searchInitial"
