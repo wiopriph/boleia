@@ -35,7 +35,7 @@ useSchemaOrg([defineBreadcrumb({
         <div class="grid items-center gap-x-6 gap-y-5 sm:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
           <BoleiasPostcard
             :origin="city.slug"
-            class="sm:order-last"
+            class="aspect-[300/112] rounded-card border border-default sm:order-last"
           />
 
           <div>

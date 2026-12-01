@@ -112,7 +112,7 @@ const faq = computed(() => {
           <BoleiasPostcard
             :origin="stat.origin_slug"
             :destination="stat.destination_slug"
-            class="sm:order-last"
+            class="aspect-[300/112] rounded-card border border-default sm:order-last"
           />
 
           <div>

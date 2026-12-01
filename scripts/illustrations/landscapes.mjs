@@ -1,9 +1,9 @@
 // Small landscapes of the regions of Angola, for the route cards. One sprite holds them all and a
 // card shows one with <use>, so a landscape is in the page once however many cards repeat it.
-// A landscape is 112 units high and drawn from LEFT to RIGHT: a card shows the middle (0 to 96) and,
-// when it is wider, more of both sides. Day and night go through opacity variables, not classes:
+// A landscape is 112 units high and drawn from LEFT to RIGHT: a picture shows what fits around the
+// middle (x = 48), more of both sides when it is wider. Day and night go through opacity variables, not classes:
 // inside <use> only inherited properties are sure to arrive.
-import { baobab, baobabSymbol, circle, extentOf, hills, mesas, num, path, rect, ridge, stroke } from './parts.mjs';
+import { ROAD_BOTTOM, baobab, baobabSymbol, beam, car, circle, extentOf, hills, mesas, num, path, rect, ridge, road, stroke } from './parts.mjs';
 
 
 const NAME = 'landscape';
@@ -11,6 +11,8 @@ const LEFT = -200;
 const RIGHT = 296;
 const TOP = -112;
 const SPAN = { left: LEFT, right: RIGHT };
+// the road and the car of the big scenes, brought down to the scale of a landscape
+const ROAD_SCALE = 0.42;
 
 function byDay(content) {
   return `<g style="opacity:var(--scene-day-opacity)">${content}</g>`;
@@ -139,6 +141,15 @@ function forest() {
 
 const LANDSCAPES = { coast, plateau, serra, desert, savanna, forest };
 
+// The road of a route (BoleiasPostcard): it lies over the landscapes of the two cities and the car
+// drives from one to the other. Drawn around the middle of the picture, x = 0.
+function journeyRoad() {
+  const carX = -59;
+  const headlights = byNight(beam(NAME, carX + 117, -22).replace(' class="scene-night"', ''));
+
+  return `<g transform="translate(0 ${-ROAD_BOTTOM * ROAD_SCALE}) scale(${ROAD_SCALE})">${road(-1200, 1200)}${headlights}${car(NAME, carX)}</g>`;
+}
+
 export function landscapeSprite() {
   const skyGradient = `<linearGradient id="${NAME}-sky" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="-30"><stop offset="0" style="stop-color:var(--scene-sky-top)"/><stop offset="1" style="stop-color:var(--scene-sky-horizon)"/></linearGradient>`;
   // crescent: the disc minus an offset disc
@@ -147,5 +158,5 @@ export function landscapeSprite() {
     .map(([name, draw]) => `<g id="${NAME}-${name}">${draw()}</g>`)
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" focusable="false"><defs>${skyGradient}${moon}${baobabSymbol(NAME)}${groups}</defs></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" focusable="false"><defs>${skyGradient}${moon}${baobabSymbol(NAME)}${groups}<g id="${NAME}-road">${journeyRoad()}</g></defs></svg>\n`;
 }

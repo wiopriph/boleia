@@ -101,14 +101,16 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   menu on a wide screen: a car under a street lamp for safety, a phone with a lock and a finish flag
   for payments, road signs for the rules, a question sign for the FAQ, a mailbox for contacts.
   `scripts/illustrations/spots.mjs` holds what the spots share (`roadSpot`).
-- Route cards with a picture show the landscape of the region the route leads to: coast, plateau,
-  serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
-  city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once
-  and every card is a `UiLandscape` that points into it.
-- A city page and a route page carry a postcard next to the title (`BoleiasPostcard`, above the
-  title on a phone): the landscape of the city's region, or the landscape of the origin and of the
-  destination cut along a slant, with the road and the car over both (`journey-road.svg`). Two
-  cities of one region share one picture. The second landscape hides its sun (`scene-no-orb`).
+- A city or a route is shown as a postcard (`BoleiasPostcard`): the landscape of the city's region
+  (coast, plateau, serra, desert, savanna or forest), or the landscape of the origin and of the
+  destination cut along a slant, with the road and the car over both. Two cities of one region share
+  one picture; the second landscape hides its sun (`scene-no-orb`). `utils/landscapes.ts` says which
+  city is which; an unlisted city gets the savanna. In use: next to the title of a city page and of
+  a route page (above the title on a phone) and on the route cards of the home page, so a card and
+  the page it leads to show the same picture.
+- The landscapes and the road are one sprite: the page holds `UiLandscapeSprite` once and every
+  picture points into it (`UiLandscape`). Their view box is one unit wide on purpose: a picture
+  always fills the height of its box and shows as much to both sides as the box has room for.
 - Inside `<use>` and inside a gradient or a pattern a class of the page does not reach the drawing,
   only inherited variables do: day and night parts of the sprite switch through the
   `--scene-day-opacity` and `--scene-night-opacity` variables, and a block that defines a gradient

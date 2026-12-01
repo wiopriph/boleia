@@ -8,7 +8,7 @@ type RouteItem = Pick<RouteStat, 'origin_slug' | 'origin_name' | 'destination_sl
 withDefaults(defineProps<{
   routes: RouteItem[]
   show?: 'both' | 'origin' | 'destination'
-  // a landscape on every card; the page then has to hold `UiLandscapeSprite`
+  // the picture of the route on every card; the page then has to hold `UiLandscapeSprite`
   withImages?: boolean
   // one column, for a side column
   isStacked?: boolean
@@ -29,11 +29,12 @@ withDefaults(defineProps<{
         class="surface-link group h-full text-sm"
         :class="withImages ? 'flex overflow-hidden p-0 sm:block' : ''"
       >
-        <!-- the landscape of the region the route leads to -->
-        <UiLandscape
+        <!-- the same picture as on the page of the route -->
+        <BoleiasPostcard
           v-if="withImages"
-          :landscape="landscapeOf(route.destination_slug)"
-          class="h-28 w-24 shrink-0 sm:w-full"
+          :origin="route.origin_slug"
+          :destination="route.destination_slug"
+          class="h-28 w-32 shrink-0 sm:w-full"
         />
 
         <div

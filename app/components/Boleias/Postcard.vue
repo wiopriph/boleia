@@ -1,9 +1,7 @@
 <script setup lang="ts">
-// The picture of a city page (the landscape of its region) or of a route page (the landscape of the
-// origin, then of the destination, and the road between them). Needs `UiLandscapeSprite` on the page.
-import road from '~/assets/illustrations/journey-road.svg?raw';
-
-
+// The picture of a city (the landscape of its region) or of a route (the landscape of the origin,
+// then of the destination, and the road between them). The box takes its size from the caller.
+// Needs `UiLandscapeSprite` on the page.
 const props = defineProps<{ origin: string, destination?: string }>();
 
 const from = computed(() => landscapeOf(props.origin));
@@ -14,7 +12,7 @@ const isSplit = computed(() => Boolean(to.value) && to.value !== from.value);
 
 <template>
   <div
-    class="scene postcard relative isolate flex overflow-hidden rounded-card border border-default bg-default"
+    class="scene postcard relative isolate flex overflow-hidden bg-default"
     aria-hidden="true"
   >
     <UiLandscape
@@ -29,17 +27,20 @@ const isSplit = computed(() => Boolean(to.value) && to.value !== from.value);
       class="postcard-to scene-no-orb h-full min-w-0 flex-1"
     />
 
-    <UiScene
+    <!-- one unit wide, as in UiLandscape: the road keeps the scale of the landscapes under it -->
+    <svg
       v-if="destination"
-      :svg="road"
-      class="absolute inset-0"
-    />
+      class="absolute inset-0 size-full"
+      viewBox="-0.5 -112 1 112"
+      preserveAspectRatio="xMidYMax meet"
+    >
+      <use href="#landscape-road" />
+    </svg>
   </div>
 </template>
 
 <style scoped>
 .postcard {
-  aspect-ratio: 300 / 112;
   --postcard-slant: 1.25rem;
   --postcard-gap: 0.25rem;
 }

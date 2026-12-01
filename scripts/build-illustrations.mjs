@@ -8,7 +8,6 @@ import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
 import { contactsSpot, faqSpot, paymentsSpot, rulesSpot, safetySpot } from './illustrations/help.mjs';
 import { heroScene } from './illustrations/hero.mjs';
-import { journeyRoad } from './illustrations/journey.mjs';
 import { landscapeSprite } from './illustrations/landscapes.mjs';
 import { ogScene } from './illustrations/og.mjs';
 
@@ -25,7 +24,6 @@ const SCENES = {
   'help-faq': faqSpot,
   'help-contacts': contactsSpot,
   'landscapes': landscapeSprite,
-  'journey-road': journeyRoad,
   'footer-skyline': footerSkyline,
   'og-scene': () => withDayPalette(ogScene()),
 };
