@@ -45,6 +45,8 @@
   --scene-track: #f4efe2;
   --scene-forest: #5e9a7c;
   --scene-dune: #f1e7d0;
+  --scene-bloom: #dd5a4e;
+  --scene-flamingo: #f29ca6;
   --scene-day-opacity: 1;
   --scene-night-opacity: 0;
 }
@@ -93,6 +95,8 @@
   --scene-track: #55676a;
   --scene-forest: #2a4440;
   --scene-dune: #2b363a;
+  --scene-bloom: #8a4640;
+  --scene-flamingo: #9a6871;
   --scene-day-opacity: 0;
   --scene-night-opacity: 1;
 }

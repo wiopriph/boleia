@@ -1,69 +1,12 @@
-// Small landscapes of the regions of Angola, for the route cards. One sprite holds them all and a
-// card shows one with <use>, so a landscape is in the page once however many cards repeat it.
-// A landscape is 112 units high and drawn from LEFT to RIGHT: a picture shows what fits around the
-// middle (x = 48), more of both sides when it is wider. Day and night go through opacity variables, not classes:
-// inside <use> only inherited properties are sure to arrive.
-import { ROAD_BOTTOM, baobab, baobabSymbol, beam, car, circle, extentOf, hills, mesas, num, path, rect, ridge, road, stroke } from './parts.mjs';
+// The pictures of the route cards and of the city and route pages: the landscapes of the regions of
+// Angola here, the cities with a landmark of their own in cities.mjs. They live in one sprite and a
+// card shows one with <use>, so a picture is in the page once however many cards repeat it; the page
+// puts into the sprite only the pictures it shows. Day and night go through opacity variables, not
+// classes: inside <use> only inherited properties are sure to arrive.
+import { CITIES } from './cities.mjs';
+import { LEFT, NAME, RIGHT, ROAD_SCALE, SPAN, TOP, byNight, canopyRow, palm, roundTree, sky } from './landscape-kit.mjs';
+import { ROAD_BOTTOM, baobab, baobabSymbol, beam, car, circle, extentOf, hills, mesas, path, rect, ridge, road, stroke } from './parts.mjs';
 
-
-const NAME = 'landscape';
-const LEFT = -200;
-const RIGHT = 296;
-const TOP = -112;
-const SPAN = { left: LEFT, right: RIGHT };
-// the road and the car of the big scenes, brought down to the scale of a landscape
-const ROAD_SCALE = 0.42;
-
-function byDay(content) {
-  return `<g style="opacity:var(--scene-day-opacity)">${content}</g>`;
-}
-
-function byNight(content) {
-  return `<g style="opacity:var(--scene-night-opacity)">${content}</g>`;
-}
-
-// (x, y) of the sun or the moon, then the stars as (x, y, radius)
-function sky(orbX, orbY, starList) {
-  const starDots = starList.map(([positionX, positionY, radius]) => circle(positionX, positionY, radius, 'star')).join('');
-  const sun = `<circle cx="${orbX}" cy="${orbY}" r="17" style="fill:var(--scene-orb-glow);opacity:.35"/>${circle(orbX, orbY, 8, 'orb')}`;
-
-  return `<rect x="${LEFT}" y="${TOP}" width="${RIGHT - LEFT}" height="${-TOP}" fill="url(#${NAME}-sky)"/>` +
-    byNight(`${starDots}<use href="#${NAME}-moon" transform="translate(${orbX} ${orbY})"/>`) +
-    byDay(sun);
-}
-
-function palm(baseX, baseY, height, lean) {
-  const topX = baseX + lean;
-  const topY = baseY - height;
-  const fronds = [[-17, -1], [-13, -10], [-3, -14], [9, -12], [16, -3], [12, 7], [-11, 8]]
-    .map(([reachX, reachY]) => `M${topX} ${topY}Q${num(topX + reachX * 0.5)} ${num(topY + Math.min(reachY, 0) - 7)} ${topX + reachX} ${topY + reachY}`)
-    .join('');
-
-  return stroke(`M${baseX} ${baseY}Q${num(baseX + lean * 0.1)} ${num(baseY - height * 0.6)} ${topX} ${topY}`, 'trunk', 3) + stroke(fronds, 'crown', 3.2);
-}
-
-function roundTree(baseX, baseY, height, canopy = 'crown') {
-  return rect(baseX - 1.1, baseY - height * 0.6, baseX + 1.1, baseY, 'trunk') +
-    `<ellipse cx="${baseX}" cy="${num(baseY - height * 0.72)}" rx="${num(height * 0.36)}" ry="${num(height * 0.34)}" style="fill:var(--scene-${canopy})"/>`;
-}
-
-// tree tops along a ridge given as (x, y) points
-function canopyRow(points, step, radius, color) {
-  let dots = '';
-  let index = 0;
-
-  for (let positionX = LEFT; positionX <= RIGHT; positionX += step) {
-    const next = points.findIndex(point => point[0] >= positionX);
-    const from = points[Math.max(next - 1, 0)];
-    const to = points[Math.max(next, 0)];
-    const share = to[0] === from[0] ? 0 : (positionX - from[0]) / (to[0] - from[0]);
-
-    dots += circle(positionX, from[1] + (to[1] - from[1]) * share - 1, radius + (index % 3), color);
-    index += 1;
-  }
-
-  return dots;
-}
 
 function coast() {
   const shore = `M${LEFT} -34C-120 -40 -40 -34 14 -24C50 -17 84 -12 130 -12C190 -12 250 -6 ${RIGHT} -4`;
@@ -150,13 +93,17 @@ function journeyRoad() {
   return `<g transform="translate(0 ${-ROAD_BOTTOM * ROAD_SCALE}) scale(${ROAD_SCALE})">${road(-1200, 1200)}${headlights}${car(NAME, carX)}</g>`;
 }
 
-export function landscapeSprite() {
+// What UiLandscapeSprite builds the sprite of a page from: the shared definitions, the pictures by
+// name (a region or the slug of a city) and the road.
+export function landscapeParts() {
   const skyGradient = `<linearGradient id="${NAME}-sky" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="-30"><stop offset="0" style="stop-color:var(--scene-sky-top)"/><stop offset="1" style="stop-color:var(--scene-sky-horizon)"/></linearGradient>`;
   // crescent: the disc minus an offset disc
   const moon = `<g id="${NAME}-moon"><mask id="${NAME}-crescent"><circle r="8" fill="#fff"/><circle cx="3.4" cy="-2.4" r="6.9" fill="#000"/></mask><circle r="8" mask="url(#${NAME}-crescent)" style="fill:var(--scene-orb)"/></g>`;
-  const groups = Object.entries(LANDSCAPES)
-    .map(([name, draw]) => `<g id="${NAME}-${name}">${draw()}</g>`)
-    .join('');
+  const pictures = Object.fromEntries(Object.entries({ ...LANDSCAPES, ...CITIES }).map(([name, draw]) => [name, `<g id="${NAME}-${name}">${draw()}</g>`]));
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" focusable="false"><defs>${skyGradient}${moon}${baobabSymbol(NAME)}${groups}<g id="${NAME}-road">${journeyRoad()}</g></defs></svg>\n`;
+  return {
+    defs: skyGradient + moon + baobabSymbol(NAME),
+    pictures,
+    road: `<g id="${NAME}-road">${journeyRoad()}</g>`,
+  };
 }

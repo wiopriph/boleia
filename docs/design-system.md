@@ -101,16 +101,24 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   menu on a wide screen: a car under a street lamp for safety, a phone with a lock and a finish flag
   for payments, road signs for the rules, a question sign for the FAQ, a mailbox for contacts.
   `scripts/illustrations/spots.mjs` holds what the spots share (`roadSpot`).
-- A city or a route is shown as a postcard (`BoleiasPostcard`): the landscape of the city's region
-  (coast, plateau, serra, desert, savanna or forest), or the landscape of the origin and of the
-  destination cut along a slant, with the road and the car over both. Two cities of one region share
-  one picture; the second landscape hides its sun (`scene-no-orb`). `utils/landscapes.ts` says which
-  city is which; an unlisted city gets the savanna. In use: next to the title of a city page and of
-  a route page (above the title on a phone) and on the route cards of the home page, so a card and
-  the page it leads to show the same picture.
-- The landscapes and the road are one sprite: the page holds `UiLandscapeSprite` once and every
-  picture points into it (`UiLandscape`). Their view box is one unit wide on purpose: a picture
-  always fills the height of its box and shows as much to both sides as the box has room for.
+- A city or a route is shown as a postcard (`BoleiasPostcard`): the picture of the city, or the
+  picture of the origin and of the destination cut along a slant, with the road and the car over
+  both. Two cities with one picture share it; the second picture hides its sun (`scene-no-orb`).
+  In use: next to the title of a city page and of a route page (above the title on a phone) and on
+  the route cards of the home page, so a card and the page it leads to show the same picture.
+- A city has a picture of its own when a landmark of it is drawn (`scripts/illustrations/cities.mjs`:
+  the Agostinho Neto memorial for Luanda, Cristo Rei for Lubango, the Kalandula falls for Malanje,
+  the red acacias for Benguela, the port and the flamingos for Lobito, a welwitschia for Moçâmedes,
+  the cathedral ruins for M'banza Kongo, a train of the Benguela railway for Huambo, the statue of
+  Silva Porto for Cuito, Ponta do Padrão for Soyo, the Dande river for Caxito). Any other city gets
+  the landscape of its region: coast, plateau, serra, desert, savanna or forest
+  (`utils/landscapes.ts`, the savanna when unlisted). One landmark per picture, near the middle and
+  above the strip the road covers: a card on a phone shows a slice about 60 px wide.
+- The pictures and the road are parts of one sprite (`landscapes.json`): the page holds
+  `UiLandscapeSprite` once with the cities it shows, so its HTML carries only their pictures, and
+  every picture points into it (`UiLandscape`). The view box of a picture is one unit wide on
+  purpose: it always fills the height of its box and shows as much to both sides as the box has
+  room for.
 - Inside `<use>` and inside a gradient or a pattern a class of the page does not reach the drawing,
   only inherited variables do: day and night parts of the sprite switch through the
   `--scene-day-opacity` and `--scene-night-opacity` variables, and a block that defines a gradient

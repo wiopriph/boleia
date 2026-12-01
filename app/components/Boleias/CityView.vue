@@ -30,7 +30,7 @@ useSchemaOrg([defineBreadcrumb({
   <div>
     <section class="page-intro">
       <UContainer class="py-6 sm:py-8">
-        <UiLandscapeSprite />
+        <UiLandscapeSprite :cities="[city.slug]" />
 
         <div class="grid items-center gap-x-6 gap-y-5 sm:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
           <BoleiasPostcard

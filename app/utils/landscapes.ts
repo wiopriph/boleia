@@ -1,26 +1,19 @@
-// Which landscape (scripts/illustrations/landscapes.mjs) stands for a city. Decoration only: a city
-// that is not listed gets the savanna, the scene of the rest of the site.
-export type Landscape = 'coast' | 'plateau' | 'serra' | 'desert' | 'savanna' | 'forest';
+// Which picture of the sprite (scripts/illustrations) stands for a city: its own one when a landmark
+// of the city is drawn (cities.mjs), else the landscape of its region. Decoration only: a city that
+// is in neither list gets the savanna, the scene of the rest of the site.
+import sprite from '~/assets/illustrations/landscapes.json';
 
-const CITY_LANDSCAPES: Record<string, Landscape> = {
-  'luanda': 'coast',
-  'benguela': 'coast',
-  'lobito': 'coast',
+
+type Region = 'coast' | 'plateau' | 'serra' | 'desert' | 'savanna' | 'forest';
+
+const CITY_REGIONS: Record<string, Region> = {
   'sumbe': 'coast',
   'porto-amboim': 'coast',
-  'soyo': 'coast',
-  'huambo': 'plateau',
-  'cuito': 'plateau',
-  'malanje': 'plateau',
-  'lubango': 'serra',
-  'mocamedes': 'desert',
   'ondjiva': 'savanna',
-  'caxito': 'savanna',
   'uige': 'forest',
-  'mbanza-kongo': 'forest',
   'ndalatando': 'forest',
 };
 
-export function landscapeOf(citySlug: string): Landscape {
-  return CITY_LANDSCAPES[citySlug] ?? 'savanna';
+export function landscapeOf(citySlug: string): string {
+  return Object.hasOwn(sprite.pictures, citySlug) ? citySlug : CITY_REGIONS[citySlug] ?? 'savanna';
 }

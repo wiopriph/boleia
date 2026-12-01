@@ -8,7 +8,7 @@ import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
 import { contactsSpot, faqSpot, paymentsSpot, rulesSpot, safetySpot } from './illustrations/help.mjs';
 import { heroScene } from './illustrations/hero.mjs';
-import { landscapeSprite } from './illustrations/landscapes.mjs';
+import { landscapeParts } from './illustrations/landscapes.mjs';
 import { ogScene } from './illustrations/og.mjs';
 
 
@@ -23,7 +23,6 @@ const SCENES = {
   'help-rules': rulesSpot,
   'help-faq': faqSpot,
   'help-contacts': contactsSpot,
-  'landscapes': landscapeSprite,
   'footer-skyline': footerSkyline,
   'og-scene': () => withDayPalette(ogScene()),
 };
@@ -63,3 +62,8 @@ for (const [name, build] of Object.entries(SCENES)) {
   writeFileSync(new URL(`../app/assets/illustrations/${name}.svg`, import.meta.url), svg);
   console.log(`${name}.svg: ${svg.length} bytes`);
 }
+
+const parts = landscapeParts();
+
+writeFileSync(new URL('../app/assets/illustrations/landscapes.json', import.meta.url), `${JSON.stringify(parts)}\n`);
+console.log(`landscapes.json: ${Object.entries(parts.pictures).map(([name, markup]) => `${name} ${markup.length}`).join(', ')}`);

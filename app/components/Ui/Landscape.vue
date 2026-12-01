@@ -1,9 +1,7 @@
 <script setup lang="ts">
-// One landscape of the sprite. The sprite itself (`UiLandscapeSprite`) has to be on the page once.
-import type { Landscape } from '~/utils/landscapes';
-
-
-defineProps<{ landscape: Landscape }>();
+// One picture of the sprite, by its name (`landscapeOf`). The page has to hold `UiLandscapeSprite`
+// with the cities it shows.
+defineProps<{ landscape: string }>();
 </script>
 
 <template>

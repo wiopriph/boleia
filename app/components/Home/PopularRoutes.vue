@@ -13,7 +13,10 @@ defineProps<{
       Rotas populares
     </h2>
 
-    <UiLandscapeSprite />
+    <UiLandscapeSprite
+      :cities="routes.flatMap(route => [route.origin_slug, route.destination_slug])"
+      hasRoad
+    />
 
     <BoleiasRouteList
       :routes="routes"
