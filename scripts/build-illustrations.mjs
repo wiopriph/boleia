@@ -6,6 +6,7 @@ import { fuelStationScene } from './illustrations/drivers.mjs';
 import { emptyRoadScene } from './illustrations/empty.mjs';
 import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
+import { contactsSpot, faqSpot, paymentsSpot, rulesSpot, safetySpot } from './illustrations/help.mjs';
 import { heroScene } from './illustrations/hero.mjs';
 import { landscapeSprite } from './illustrations/landscapes.mjs';
 import { ogScene } from './illustrations/og.mjs';
@@ -17,6 +18,11 @@ const SCENES = {
   'error-broken': brokenScene,
   'drivers-fuel': fuelStationScene,
   'empty-road': emptyRoadScene,
+  'help-safety': safetySpot,
+  'help-payments': paymentsSpot,
+  'help-rules': rulesSpot,
+  'help-faq': faqSpot,
+  'help-contacts': contactsSpot,
   'landscapes': landscapeSprite,
   'footer-skyline': footerSkyline,
   'og-scene': () => withDayPalette(ogScene()),

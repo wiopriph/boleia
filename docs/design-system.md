@@ -97,6 +97,10 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   of a fixed shape with no sky and no frame, an island of ground with its objects. A landscape across
   the card was tried and dropped: on a wide screen it repeats like wallpaper and the objects get
   lost. In use: the search with no trips (a piece of road, a signpost and luggage on the verge).
+- Every help page (`app/pages/[slug].vue`) has a spot of its own next to the title, over the side
+  menu on a wide screen: a car under a street lamp for safety, a phone with a lock and a finish flag
+  for payments, road signs for the rules, a question sign for the FAQ, a mailbox for contacts.
+  `scripts/illustrations/spots.mjs` holds what the spots share (`roadSpot`).
 - Route cards with a picture show the landscape of the region the route leads to: coast, plateau,
   serra, desert, savanna or forest. `utils/landscapes.ts` says which city is which; an unlisted
   city gets the savanna. The six landscapes are one sprite: the page holds `UiLandscapeSprite` once

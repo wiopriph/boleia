@@ -1,6 +1,22 @@
 <script setup lang="ts">
+import contactsScene from '~/assets/illustrations/help-contacts.svg?raw';
+import faqScene from '~/assets/illustrations/help-faq.svg?raw';
+import paymentsScene from '~/assets/illustrations/help-payments.svg?raw';
+import rulesScene from '~/assets/illustrations/help-rules.svg?raw';
+import safetyScene from '~/assets/illustrations/help-safety.svg?raw';
+
+
+const SCENES: Record<string, string> = {
+  '/seguranca': safetyScene,
+  '/pagamentos-e-reembolsos': paymentsScene,
+  '/regras': rulesScene,
+  '/faq': faqScene,
+  '/contactos': contactsScene,
+};
+
 const route = useRoute();
 const path = `/${String(route.params.slug ?? '')}`;
+const scene = SCENES[path];
 
 // static texts live in content/paginas/*.md; any other one-segment path is a 404
 const { data: page } = await useAsyncData(`pagina:${path}`, () => queryCollection('paginas').path(path)
@@ -53,10 +69,19 @@ defineOgImage('Page', { title: page.value.title, subtitle: page.value.descriptio
 
 <template>
   <UiPage v-if="page">
-    <UiPageHeader
-      :title="page.title"
-      :description="page.description"
-    />
+    <!-- the columns of UiSplit below: the picture stands over the side menu -->
+    <div class="grid items-center gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <UiPageHeader
+        :title="page.title"
+        :description="page.description"
+      />
+
+      <UiScene
+        v-if="scene"
+        :svg="scene"
+        class="scene aspect-[320/196] w-64 max-w-full justify-self-center lg:w-72"
+      />
+    </div>
 
     <UiSplit class="mt-6">
       <ContentRenderer
