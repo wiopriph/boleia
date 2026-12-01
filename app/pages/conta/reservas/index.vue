@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import emptyBookings from '~/assets/illustrations/account-bookings.svg?raw';
+
+
 definePageMeta({ middleware: 'auth' });
 useSeoMeta({ title: 'As minhas reservas', robots: 'noindex' });
 
@@ -69,7 +72,7 @@ useRealtimeBookings(() => {
 
     <UiEmptyState
       v-else
-      icon="i-lucide-ticket"
+      :scene="emptyBookings"
       :title="tab === 'upcoming' ? 'Não tem reservas para as próximas viagens.' : 'Ainda não tem reservas anteriores.'"
       class="mt-6"
     >

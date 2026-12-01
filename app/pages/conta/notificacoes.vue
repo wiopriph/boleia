@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import emptyNotifications from '~/assets/illustrations/account-notifications.svg?raw';
 import type { NotificationRow } from '~/utils/notifications';
 
 import { NuxtLink } from '#components';
@@ -141,7 +142,7 @@ async function readAll() {
 
     <UiEmptyState
       v-else
-      icon="i-lucide-bell-off"
+      :scene="emptyNotifications"
       title="Ainda não tem notificações."
       class="mt-6"
     />

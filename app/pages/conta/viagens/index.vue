@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import emptyTrips from '~/assets/illustrations/account-trips.svg?raw';
+
+
 definePageMeta({ middleware: 'auth' });
 useSeoMeta({ title: 'As minhas viagens', robots: 'noindex' });
 
@@ -79,7 +82,7 @@ useRealtimeTripBookings(() => upcoming.value.map(trip => trip.id), () => {
 
     <UiEmptyState
       v-else
-      icon="i-lucide-car"
+      :scene="emptyTrips"
       :title="tab === 'upcoming' ? 'Não tem viagens publicadas.' : 'Ainda não tem viagens anteriores.'"
       class="mt-6"
     />

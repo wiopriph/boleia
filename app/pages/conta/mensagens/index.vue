@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import emptyMessages from '~/assets/illustrations/account-messages.svg?raw';
+
+
 definePageMeta({ middleware: 'auth' });
 useSeoMeta({ title: 'Mensagens', robots: 'noindex' });
 
@@ -50,7 +53,7 @@ const { data: conversations, status, error } = await useAsyncData('conversations
 
     <UiEmptyState
       v-else
-      icon="i-lucide-message-circle"
+      :scene="emptyMessages"
       title="Ainda não tem conversas"
       description="Pode perguntar a um condutor na página da viagem."
       class="mt-6"

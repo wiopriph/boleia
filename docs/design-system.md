@@ -96,7 +96,10 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
 - An empty state can carry a spot instead of its icon (`UiEmptyState` with `scene`): a small picture
   of a fixed shape with no sky and no frame, an island of ground with its objects. A landscape across
   the card was tried and dropped: on a wide screen it repeats like wallpaper and the objects get
-  lost. In use: the search with no trips (a piece of road, a signpost and luggage on the verge).
+  lost. In use: the search with no trips (a piece of road, a signpost and luggage on the verge) and
+  the empty lists of the account, one spot each (`scripts/illustrations/account.mjs`): a roadside
+  stop with a bag on the bench for bookings, the car parked under a baobab for the driver's trips,
+  two speech-bubble signs for messages, a bell hanging still for notifications.
 - Every help page (`app/pages/[slug].vue`) has a spot of its own next to the title, over the side
   menu on a wide screen: a car under a street lamp for safety, a phone with a lock and a finish flag
   for payments, road signs for the rules, a question sign for the FAQ, a mailbox for contacts.
