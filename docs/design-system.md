@@ -106,14 +106,15 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   both. Two cities with one picture share it; the second picture hides its sun (`scene-no-orb`).
   In use: next to the title of a city page and of a route page (above the title on a phone) and on
   the route cards of the home page, so a card and the page it leads to show the same picture.
-- A city has a picture of its own when a landmark of it is drawn (`scripts/illustrations/cities.mjs`:
-  the Agostinho Neto memorial for Luanda, Cristo Rei for Lubango, the Kalandula falls for Malanje,
-  the red acacias for Benguela, the port and the flamingos for Lobito, a welwitschia for Moçâmedes,
-  the cathedral ruins for M'banza Kongo, a train of the Benguela railway for Huambo, the statue of
-  Silva Porto for Cuito, Ponta do Padrão for Soyo, the Dande river for Caxito). Any other city gets
-  the landscape of its region: coast, plateau, serra, desert, savanna or forest
-  (`utils/landscapes.ts`, the savanna when unlisted). One landmark per picture, near the middle and
-  above the strip the road covers: a card on a phone shows a slice about 60 px wide.
+- Every city has a picture of its own, one landmark each (`scripts/illustrations/cities.mjs`): the
+  Agostinho Neto memorial for Luanda, Cristo Rei for Lubango, the Kalandula falls for Malanje, the
+  red acacias for Benguela, the port and the flamingos for Lobito, a welwitschia for Moçâmedes, the
+  cathedral ruins for M'banza Kongo, a train of the Benguela railway for Huambo, the statue of
+  Silva Porto for Cuito, Ponta do Padrão for Soyo, the Dande river for Caxito, the fort of Quicombo
+  for Sumbe, the pier and the fishing boats for Porto Amboim, a homestead and cattle for Ondjiva,
+  coffee for Uíge, the clock tower and porcelain roses for N'dalatando. A city that is not drawn
+  yet gets the savanna (`utils/landscapes.ts`). The landmark stands near the middle and above the
+  strip the road covers: a card on a phone shows a slice about 60 px wide.
 - The pictures and the road are parts of one sprite (`landscapes.json`): the page holds
   `UiLandscapeSprite` once with the cities it shows, so its HTML carries only their pictures, and
   every picture points into it (`UiLandscape`). The view box of a picture is one unit wide on

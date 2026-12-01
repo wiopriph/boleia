@@ -2,7 +2,7 @@
 // landmark stands near the middle (x from 16 to 80), where the narrowest card still shows it, and
 // above y = -12: on a route the road covers what is below.
 import { LEFT, NAME, RIGHT, SPAN, byNight, canopyRow, palm, roundTree, sky } from './landscape-kit.mjs';
-import { baobab, circle, extentOf, hills, mesas, path, rect, ridge, stroke } from './parts.mjs';
+import { baobab, circle, extentOf, hills, mesas, num, path, rect, ridge, stroke } from './parts.mjs';
 
 
 function ripples(lines) {
@@ -337,6 +337,173 @@ function caxito() {
     ridge([[-110, -7], [-20, -10], [70, -6], [160, -9], [240, -6]], SPAN, 0, 'ground-near');
 }
 
+// an open fishing boat pulled up on the sand, the bow to the right
+function fishingBoat(left, baseY, color) {
+  return path(`M${left} ${baseY - 8}H${left + 30}L${left + 25} ${baseY}H${left + 4}Z`, color) +
+    rect(left + 0.6, baseY - 8, left + 29.4, baseY - 6.2, 'van-white') +
+    stroke(`M${left + 9} ${baseY - 8}V${baseY - 12}M${left + 19} ${baseY - 8}V${baseY - 12}`, 'trim', 1);
+}
+
+// Sumbe: the ruin of the small fort of Quicombo on a rocky point over the bay, fishing boats below
+function sumbe() {
+  const wallTop = -56;
+  const rockTop = -42;
+  // a crenellated wall that breaks off to the right, a round turret at its corner
+  const wall = `M30 ${rockTop}V${wallTop}H34V${wallTop - 3}H38V${wallTop}H42V${wallTop - 3}H46V${wallTop}H50V${wallTop - 3}H54V${wallTop}H60L63 ${wallTop + 5}L68 ${wallTop + 3}L71 ${wallTop + 9}L76 ${wallTop + 8}V${rockTop}Z`;
+  const turret = `M19 ${rockTop}V${wallTop - 6}Q25 ${wallTop - 12} 31 ${wallTop - 6}V${rockTop}Z`;
+  const fort = path(wall, 'trunk') +
+    path(turret, 'trunk') +
+    path(`M25 ${rockTop}V${wallTop - 6}Q28 ${wallTop - 9} 31 ${wallTop - 6}V${rockTop}Z`, 'shadow') +
+    path(`M44 ${rockTop}V${rockTop - 7}A4 4 0 0 1 52 ${rockTop - 7}V${rockTop}Z`, 'shadow') +
+    rect(23.6, wallTop - 1, 25.4, wallTop + 3, 'shadow');
+
+  return sky(102, -92, [[4, -100, 0.9], [60, -98, 0.7], [-60, -94, 0.8], [150, -100, 0.8], [210, -88, 0.7]]) +
+    path(`M${LEFT} -50C-150 -60 -110 -62 -70 -56C-50 -53 -30 -50 -10 -50Z`, 'mesa') +
+    rect(LEFT, -50, RIGHT, 0, 'sea') +
+    ripples([[100, 116, -42], [140, 156, -36], [190, 206, -43], [-90, -76, -40], [-140, -124, -34]]) +
+    // the point the fort stands on
+    path(`M-26 -20C-12 -34 4 ${rockTop} 24 ${rockTop}H80C94 ${rockTop} 104 -32 116 -20Z`, 'hills-near') +
+    fort +
+    path(`M${LEFT} -22C-120 -26 -40 -24 30 -22C90 -20 150 -22 ${RIGHT} -18V0H${LEFT}Z`, 'ground') +
+    path(`M${LEFT} -7C-110 -11 -30 -5 48 -6C130 -7 210 -11 ${RIGHT} -7V0H${LEFT}Z`, 'ground-near') +
+    fishingBoat(118, -13, 'car') + fishingBoat(-58, -12, 'cloth') +
+    palm(-12, -17, 34, -5) + palm(176, -16, 36, 6) + palm(-110, -18, 32, 5);
+}
+
+// Porto Amboim: the wooden pier of the coffee port, sacks waiting on it, the fishermen's boats on the beach
+function portoAmboim() {
+  const deckY = -40;
+  const piles = [10, 26, 42, 58, 74, 90].map(positionX => `M${positionX} ${deckY}V${deckY + 16}`).join('');
+  const sacks = [[52, 0], [59, 0], [66, 0], [55.5, -4.4], [62.5, -4.4]]
+    .map(([left, lift]) => `<ellipse cx="${left + 3.4}" cy="${deckY - 5.4 + lift}" rx="3.9" ry="2.5" style="fill:var(--scene-road-edge)"/>`)
+    .join('');
+  const shed = rect(74, deckY - 14, 92, deckY - 3, 'van-white') + path(`M72 ${deckY - 14}L83 ${deckY - 20}L94 ${deckY - 14}Z`, 'cloth') + rect(80, deckY - 10, 86, deckY - 3, 'shadow');
+
+  return sky(22, -90, [[60, -100, 0.9], [100, -94, 0.7], [-50, -98, 0.8], [150, -100, 0.8], [210, -88, 0.7]]) +
+    path(`M110 -50C140 -52 160 -68 190 -68C220 -68 250 -56 ${RIGHT} -52V-50Z`, 'mesa') +
+    rect(LEFT, -50, RIGHT, 0, 'sea') +
+    ripples([[-90, -74, -42], [-30, -14, -36], [120, 136, -38], [170, 186, -44], [210, 224, -34]]) +
+    stroke(piles, 'bag', 1.6) +
+    rect(-4, deckY - 3, 98, deckY, 'bag', 0.8) +
+    sacks + shed +
+    path(`M${LEFT} -26C-120 -30 -60 -30 0 -27C60 -24 130 -22 200 -24C240 -25 270 -24 ${RIGHT} -22V0H${LEFT}Z`, 'ground') +
+    stroke(`M${LEFT} -26C-120 -30 -60 -30 0 -27C60 -24 130 -22 200 -24C240 -25 270 -24 ${RIGHT} -22`, 'foam', 1.6) +
+    path(`M${LEFT} -7C-110 -11 -30 -5 48 -6C130 -7 210 -11 ${RIGHT} -7V0H${LEFT}Z`, 'ground-near') +
+    fishingBoat(8, -13, 'car') + fishingBoat(46, -15, 'cloth') + fishingBoat(-40, -14, 'cloth-stripe') + fishingBoat(120, -13, 'forest') +
+    palm(-84, -18, 36, 5) + palm(176, -16, 34, -5);
+}
+
+// a round house with a thatched cone for a roof
+function hut(centerX, baseY, size) {
+  return rect(centerX - 7 * size, baseY - 8 * size, centerX + 7 * size, baseY, 'trunk') +
+    rect(centerX - 1.8 * size, baseY - 6 * size, centerX + 1.8 * size, baseY, 'shadow') +
+    path(`M${centerX - 10 * size} ${baseY - 7 * size}L${centerX} ${baseY - 19 * size}L${centerX + 10 * size} ${baseY - 7 * size}Z`, 'road-edge');
+}
+
+// a long-horned cow, the head to the right
+function cow(left, baseY, color) {
+  return stroke(`M${left + 3} ${baseY - 7}V${baseY}M${left + 6} ${baseY - 7}V${baseY}M${left + 15} ${baseY - 7}V${baseY}M${left + 18} ${baseY - 7}V${baseY}`, color, 1.5) +
+    rect(left, baseY - 13, left + 21, baseY - 5.4, color, 3) +
+    path(`M${left + 18} ${baseY - 13}L${left + 25} ${baseY - 14}L${left + 27} ${baseY - 9}L${left + 22} ${baseY - 8}Z`, color) +
+    stroke(`M${left + 23} ${baseY - 14}Q${left + 21} ${baseY - 19} ${left + 25} ${baseY - 21}M${left + 25} ${baseY - 14}Q${left + 29} ${baseY - 17} ${left + 30} ${baseY - 21}`, 'van-white', 1) +
+    stroke(`M${left} ${baseY - 12}Q${left - 2.4} ${baseY - 8} ${left - 1.4} ${baseY - 4}`, color, 0.9);
+}
+
+// Ondjiva: a homestead of the Cunene plain under a great baobab, long-horned cattle in front
+function ondjiva() {
+  const fence = [];
+
+  for (let positionX = -62; positionX <= 22; positionX += 4) {
+    fence.push(`M${positionX} -30V-${37 + (positionX % 8 === 0 ? 1.4 : 0)}`);
+  }
+
+  return sky(14, -72, [[50, -100, 0.9], [-30, -98, 0.7], [-90, -90, 0.8], [130, -100, 0.8], [210, -86, 0.7]]) +
+    ridge([[-100, -40], [0, -36], [90, -41], [190, -37]], SPAN, 0, 'hills') +
+    baobab(NAME, -120, -34, 26, 'tree-far', 'tree-far') + baobab(NAME, 190, -34, 30, 'tree-far', 'tree-far') +
+    rect(LEFT, -34, RIGHT, 0, 'shrub') +
+    baobab(NAME, 82, -28, 74, 'trunk', 'crown') +
+    hut(-18, -30, 1.5) + hut(8, -31, 1.1) + hut(-46, -31, 1.1) +
+    stroke(fence.join(''), 'trunk', 1) +
+    ridge([[-80, -18], [10, -14], [100, -18], [200, -13]], SPAN, 0, 'ground') +
+    cow(18, -16, 'bag') + cow(48, -14, 'van-white') + cow(-22, -13, 'trunk') +
+    ridge([[-110, -6], [-20, -9], [70, -5], [160, -8], [240, -6]], SPAN, 0, 'ground-near') +
+    palm(152, -20, 36, 5);
+}
+
+// a coffee bush heavy with red cherries
+function coffeeBush(centerX, baseY, size) {
+  const clumps = [[-9, -7, 9, 7], [8, -8, 10, 8], [0, -14, 10, 8], [-4, -4, 12, 6], [6, -3, 10, 5]]
+    .map(([offsetX, offsetY, radiusX, radiusY], index) => `<ellipse cx="${num(centerX + offsetX * size)}" cy="${num(baseY + offsetY * size)}" rx="${num(radiusX * size)}" ry="${num(radiusY * size)}" style="fill:var(--scene-${index === 2 ? 'crown' : 'forest'})"/>`)
+    .join('');
+  const cherries = [[-12, -8], [-8, -4], [-5, -11], [1, -6], [3, -15], [8, -9], [12, -5], [-2, -18], [9, -16]]
+    .map(([offsetX, offsetY]) => `M${num(centerX + (offsetX - 1.15) * size)} ${num(baseY + offsetY * size)}a${num(1.15 * size)} ${num(1.15 * size)} 0 1 0 ${num(2.3 * size)} 0a${num(1.15 * size)} ${num(1.15 * size)} 0 1 0 ${num(-2.3 * size)} 0`)
+    .join('');
+
+  // one path for all the cherries of a bush: the picture has a dozen bushes
+  return clumps + path(cherries, 'bloom');
+}
+
+// Uíge: coffee bushes in fruit on the green hills of the north
+function uige() {
+  const farRidge = [[LEFT, -60], [-110, -70], [-30, -58], [50, -72], [130, -60], [210, -72], [RIGHT, -62]];
+  const midRidge = [[LEFT, -40], [-90, -48], [0, -38], [80, -50], [160, -40], [240, -48], [RIGHT, -42]];
+
+  return sky(96, -94, [[14, -102, 0.9], [44, -98, 0.7], [-60, -100, 0.8], [160, -102, 0.8]]) +
+    ridge([[-120, -84], [-40, -74], [30, -86], [110, -76], [190, -86]], SPAN, 0, 'mesa') +
+    ridge(farRidge.slice(1, -1), SPAN, 0, 'hills') +
+    canopyRow(farRidge, 11, 5, 'crown') +
+    // mist between the ridges
+    `<rect x="${LEFT}" y="-56" width="${RIGHT - LEFT}" height="6" rx="3" style="fill:var(--scene-foam);opacity:.5"/>` +
+    ridge(midRidge.slice(1, -1), SPAN, 0, 'hills-near') +
+    roundTree(-64, -44, 34, 'forest') + roundTree(132, -46, 38, 'forest') + roundTree(214, -44, 30, 'forest') + roundTree(-140, -44, 30, 'forest') +
+    coffeeBush(-30, -32, 0.7) + coffeeBush(96, -32, 0.7) +
+    ridge([[-110, -20], [-20, -24], [70, -19], [160, -23], [240, -20]], SPAN, 0, 'shrub') +
+    coffeeBush(12, -14, 1.25) + coffeeBush(66, -13, 1.35) + coffeeBush(-52, -13, 1.1) + coffeeBush(136, -13, 1.15) + coffeeBush(214, -13, 1.1);
+}
+
+// a porcelain rose: a tall stem, long leaves, a pink head of waxy bracts
+function porcelainRose(baseX, baseY, height) {
+  const top = baseY - height;
+
+  return stroke(`M${baseX} ${baseY}V${top + 5}`, 'crown', 1.6) +
+    `<ellipse cx="0" cy="${-height * 0.3}" rx="3.2" ry="${height * 0.3}" transform="translate(${baseX} ${baseY}) rotate(-26)" style="fill:var(--scene-forest)"/>` +
+    `<ellipse cx="0" cy="${-height * 0.26}" rx="3" ry="${height * 0.26}" transform="translate(${baseX} ${baseY}) rotate(30)" style="fill:var(--scene-crown)"/>` +
+    path(`M${baseX - 7} ${top + 6}Q${baseX - 4} ${top + 9} ${baseX} ${top + 7}Q${baseX + 4} ${top + 9} ${baseX + 7} ${top + 6}Q${baseX + 3} ${top + 3} ${baseX} ${top + 4}Q${baseX - 3} ${top + 3} ${baseX - 7} ${top + 6}Z`, 'bloom') +
+    `<ellipse cx="${baseX}" cy="${top + 1}" rx="4.6" ry="6" style="fill:var(--scene-flamingo)"/>` +
+    `<ellipse cx="${baseX}" cy="${top - 1}" rx="2.6" ry="3.6" style="fill:var(--scene-bloom)"/>`;
+}
+
+// N'dalatando: the clock tower over the market, porcelain roses in the gardens around it
+function ndalatando() {
+  const centerX = 46;
+  const groundY = -18;
+  const midRidge = [[LEFT, -50], [-110, -58], [-30, -48], [50, -60], [130, -50], [210, -60], [RIGHT, -52]];
+  const arches = [18, 28, 58, 68]
+    .map(left => `M${left} ${groundY}V${groundY - 7}A3.4 3.4 0 0 1 ${left + 6.8} ${groundY - 7}V${groundY}Z`)
+    .join('');
+  const market = rect(12, groundY - 14, 80, groundY, 'van-white') +
+    path(`M9 ${groundY - 14}L14 ${groundY - 19}H78L83 ${groundY - 14}Z`, 'cloth') +
+    path(arches, 'shadow');
+  const tower = rect(centerX - 6.4, groundY - 52, centerX + 6.4, groundY, 'van-white') +
+    rect(centerX + 2.6, groundY - 52, centerX + 6.4, groundY, 'shadow') +
+    rect(centerX - 8, groundY - 54.4, centerX + 8, groundY - 52, 'hub', 0.6) +
+    path(`M${centerX - 7.4} ${groundY - 54.4}L${centerX} ${groundY - 66}L${centerX + 7.4} ${groundY - 54.4}Z`, 'cloth') +
+    circle(centerX, groundY - 42, 4.6, 'trim') + circle(centerX, groundY - 42, 3.7, 'van-white') +
+    stroke(`M${centerX} ${groundY - 42}V${groundY - 44.8}M${centerX} ${groundY - 42}H${centerX + 2}`, 'trim', 0.8) +
+    path(`M${centerX - 2.6} ${groundY}V${groundY - 8}A2.6 2.6 0 0 1 ${centerX + 2.6} ${groundY - 8}V${groundY}Z`, 'shadow') +
+    rect(centerX - 1.4, groundY - 30, centerX + 1.4, groundY - 24, 'shadow', 1.4);
+
+  return sky(98, -94, [[14, -102, 0.9], [-30, -98, 0.7], [-80, -100, 0.8], [160, -100, 0.8]]) +
+    ridge([[-120, -76], [-40, -66], [30, -78], [110, -68], [190, -78]], SPAN, 0, 'mesa') +
+    ridge(midRidge.slice(1, -1), SPAN, 0, 'hills') +
+    canopyRow(midRidge, 11, 5, 'crown') +
+    ridge([[-120, -24], [-40, -20], [40, -19], [120, -21], [210, -25]], SPAN, 0, 'hills-near') +
+    roundTree(-30, groundY - 1, 36, 'forest') + roundTree(124, groundY - 1, 40, 'forest') + roundTree(-110, groundY - 2, 30, 'forest') + roundTree(208, groundY - 2, 32, 'forest') +
+    market + tower +
+    ridge([[-100, -8], [-20, -12], [60, -7], [140, -11], [220, -7]], SPAN, 0, 'shrub') +
+    porcelainRose(0, -8, 26) + porcelainRose(-14, -6, 20) + porcelainRose(94, -8, 28) + porcelainRose(108, -6, 21) + porcelainRose(-70, -7, 24) + porcelainRose(168, -7, 24) + porcelainRose(182, -6, 19);
+}
+
 export const CITIES = {
   'luanda': luanda,
   'lubango': lubango,
@@ -349,4 +516,9 @@ export const CITIES = {
   'cuito': cuito,
   'soyo': soyo,
   'caxito': caxito,
+  'sumbe': sumbe,
+  'porto-amboim': portoAmboim,
+  'ondjiva': ondjiva,
+  'uige': uige,
+  'ndalatando': ndalatando,
 };
