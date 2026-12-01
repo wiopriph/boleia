@@ -1,8 +1,12 @@
+<script setup lang="ts">
+import tripGone from '~/assets/illustrations/trip-gone.svg?raw';
+</script>
+
 <template>
-  <UContainer class="flex flex-col items-center gap-4 py-20 text-center">
-    <UIcon
-      name="i-lucide-car-front"
-      class="size-10 text-muted"
+  <UContainer class="flex flex-col items-center gap-4 py-12 text-center sm:py-16">
+    <UiScene
+      :svg="tripGone"
+      class="scene aspect-[320/196] w-80 max-w-full"
     />
 
     <div>

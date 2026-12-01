@@ -99,7 +99,8 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
   lost. In use: the search with no trips (a piece of road, a signpost and luggage on the verge) and
   the empty lists of the account, one spot each (`scripts/illustrations/account.mjs`): a roadside
   stop with a bag on the bench for bookings, the car parked under a baobab for the driver's trips,
-  two speech-bubble signs for messages, a bell hanging still for notifications.
+  two speech-bubble signs for messages, a bell hanging still for notifications. A trip that is
+  no longer there (`TripUnavailable`) shows the car driving off from the stop.
 - Every help page (`app/pages/[slug].vue`) has a spot of its own next to the title, over the side
   menu on a wide screen: a car under a street lamp for safety, a phone with a lock and a finish flag
   for payments, road signs for the rules, a question sign for the FAQ, a mailbox for contacts.

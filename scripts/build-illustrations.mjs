@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { bookingsSpot, messagesSpot, notificationsSpot, tripsSpot } from './illustrations/account.mjs';
 import { fuelStationScene } from './illustrations/drivers.mjs';
-import { emptyRoadScene } from './illustrations/empty.mjs';
+import { emptyRoadScene, tripGoneScene } from './illustrations/empty.mjs';
 import { brokenScene, notFoundScene } from './illustrations/errors.mjs';
 import { footerSkyline } from './illustrations/footer.mjs';
 import { contactsSpot, faqSpot, paymentsSpot, rulesSpot, safetySpot } from './illustrations/help.mjs';
@@ -19,6 +19,7 @@ const SCENES = {
   'error-broken': brokenScene,
   'drivers-fuel': fuelStationScene,
   'empty-road': emptyRoadScene,
+  'trip-gone': tripGoneScene,
   'account-bookings': bookingsSpot,
   'account-trips': tripsSpot,
   'account-messages': messagesSpot,

@@ -18,7 +18,7 @@ function shelter() {
 }
 
 // the sign of the stop: a blue plate with a white car on it
-function stopSign() {
+export function stopSign() {
   return rect(-1.3, -56, 1.3, 0, 'rack') +
     rect(-11, -62, 11, -42, 'car', 3) +
     path('M-6.4 -48.6V-51.6L-3.6 -52.2L-1.6 -55.4H3L5 -52.2L6.6 -51.6V-48.6Z', 'van-white') +

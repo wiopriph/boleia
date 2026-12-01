@@ -1,6 +1,8 @@
-// "Nothing here yet", for an empty state (UiEmptyState): a signpost and luggage left on the verge.
-import { outlined, rect, roundedPolygon, stroke } from './parts.mjs';
-import { onVerge, roadSpot } from './spots.mjs';
+// "Nothing here": a signpost and luggage left on the verge for an empty list (UiEmptyState), the car
+// driving off from the stop for a trip that is no longer there (TripUnavailable).
+import { stopSign } from './account.mjs';
+import { car, outlined, rect, roundedPolygon, stroke } from './parts.mjs';
+import { onRoad, onVerge, roadSpot } from './spots.mjs';
 
 
 // two boards on a post, one pointing each way, with dashes where the names would be; the foot of the post is (0, 0)
@@ -31,5 +33,23 @@ export function emptyRoadScene() {
     farBaobab: [58, 124, 24],
     nearBaobab: [262, 86],
     roadside: onVerge(138, signpost()) + onVerge(160, luggage()),
+  });
+}
+
+// the car has left the stop: it is at the far end of the road, dust settling behind it
+export function tripGoneScene() {
+  const name = 'gone';
+  const carX = 188;
+  const dust = [[carX - 12, -7, 7, 0.7], [carX - 32, -11, 9.5, 0.5], [carX - 58, -15, 11.5, 0.32], [carX - 88, -19, 12.5, 0.18]]
+    .map(([centerX, centerY, radius, opacity]) => `<circle cx="${centerX}" cy="${centerY}" r="${radius}" opacity="${opacity}" style="fill:var(--scene-smoke)"/>`)
+    .join('');
+  const speed = stroke(`M${carX - 44} -34H${carX - 14}M${carX - 56} -25H${carX - 22}`, 'speed-line', 1.6);
+
+  return roadSpot(name, {
+    orbX: 150,
+    clouds: [[222, 40, 56]],
+    nearBaobab: [26, 60],
+    roadside: onVerge(72, stopSign()),
+    traffic: onRoad(dust + speed + car(name, carX)),
   });
 }
