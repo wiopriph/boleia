@@ -15,7 +15,8 @@ withDefaults(defineProps<{
   isStacked?: boolean
 }>(), { show: 'both', withImages: false, isStacked: false });
 
-// "para" or "para o": read out, not shown, the title of a picture card is the city alone
+// "para" or "para o": read out, not shown, the title of a picture card is the city alone. The hidden
+// word is positioned, so the card is `relative`: otherwise it escapes the strip and widens the page.
 function towards(route: RouteItem): string {
   return placeWith('para', route.destination_slug, '').trim();
 }
@@ -31,8 +32,6 @@ function towards(route: RouteItem): string {
       :key="`${route.origin_slug}-${route.destination_slug}`"
       class="w-68 shrink-0 snap-start sm:w-auto"
     >
-      <!-- `relative`: the hidden word below is positioned, and without a positioned card it would
-           escape the strip and widen the page -->
       <NuxtLink
         :to="routePath(route.origin_slug, route.destination_slug)"
         class="surface-link group relative h-full overflow-hidden p-0 text-sm"
