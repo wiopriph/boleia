@@ -107,8 +107,11 @@ holds the scenes of a page, and `node scripts/build-illustrations.mjs` writes th
 - A city or a route is shown as a postcard (`BoleiasPostcard`): the picture of the city, or the
   picture of the origin and of the destination cut along a slant, with the road and the car over
   both. Two cities with one picture share it; the second picture hides its sun (`scene-no-orb`).
-  In use: next to the title of a city page and of a route page (above the title on a phone) and on
-  the route cards of the home page, so a card and the page it leads to show the same picture.
+  In use: next to the title of a city page and of a route page (above the title on a phone), on
+  the route cards of the home page, so a card and the page it leads to show the same picture, and
+  on the tiles of the four cities with the most routes there (the other cities are a list of links).
+  The title of a route card is the destination, the origin is a small line above it; on a phone
+  the route cards are a strip that scrolls sideways (`BoleiasRouteList` with `withImages`).
 - Every city has a picture of its own, one landmark each (`scripts/illustrations/cities.mjs`): the
   Agostinho Neto memorial for Luanda, Cristo Rei for Lubango, the Kalandula falls for Malanje, the
   red acacias for Benguela, the port and the flamingos for Lobito, a welwitschia for Moçâmedes, the

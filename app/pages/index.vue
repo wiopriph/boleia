@@ -16,6 +16,8 @@ defineOgImage('Page', {
 type HomeRoute = Pick<RouteStat, 'origin_slug' | 'origin_name' | 'destination_slug' | 'destination_name' | 'trips_upcoming' | 'trips_30d' | 'min_price_kz'>;
 
 const POPULAR_LIMIT = 8;
+// the cities shown with their pictures; the rest are a list of links
+const FEATURED_CITIES = 4;
 
 const db = useDb();
 const { ensureLoaded: loadPlaces } = usePlaces();
@@ -58,6 +60,15 @@ const cities = computed(() => {
 
   return capitalFirst(sorted, city => city.slug);
 });
+
+const featuredCities = computed(() => cities.value.slice(0, FEATURED_CITIES));
+const otherCities = computed(() => cities.value.slice(FEATURED_CITIES));
+
+// one sprite for the whole page: the route cards and the city tiles point into it
+const pictured = computed(() => [
+  ...popularRoutes.value.flatMap(route => [route.origin_slug, route.destination_slug]),
+  ...featuredCities.value.map(city => city.slug),
+]);
 
 const faq = [
   {
@@ -125,11 +136,19 @@ const faq = [
     </UiHero>
 
     <UContainer class="space-y-12 py-10 sm:space-y-16 sm:py-14">
-      <HomePopularRoutes :routes="popularRoutes" />
-
-      <HomeCities :cities="cities" />
+      <UiLandscapeSprite
+        :cities="pictured"
+        hasRoad
+      />
 
       <HomeHowItWorks />
+
+      <HomePopularRoutes :routes="popularRoutes" />
+
+      <HomeCities
+        :featured="featuredCities"
+        :others="otherCities"
+      />
 
       <HomePaymentProtected />
 
