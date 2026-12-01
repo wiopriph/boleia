@@ -3,7 +3,8 @@ import type { Tables } from '~~/types/rpc';
 
 export type Place = Pick<Tables<'places'>, 'id' | 'slug' | 'name' | 'province' | 'kind' | 'aliases'>;
 
-const CACHE_KEY = 'boleia:places';
+// the version in the key drops lists cached in an older order
+const CACHE_KEY = 'boleia:places:2';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 interface PlacesCache {
@@ -44,6 +45,7 @@ function writeCache(items: Place[]) {
 }
 
 // Active places (60 rows): fetched once per session, cached a day in the browser (spec section 7).
+// `list_places` returns them in the order they are shown (Luanda, then by name): never sorted here.
 export function usePlaces() {
   const db = useDb();
   const places = useState<Place[]>('places', () => []);
@@ -61,11 +63,7 @@ export function usePlaces() {
       return cached;
     }
 
-    const { data } = await db.from('places')
-      .select('id, slug, name, province, kind, aliases')
-      .eq('is_active', true)
-      .order('kind')
-      .order('name');
+    const { data } = await db.rpc('list_places').select('id, slug, name, province, kind, aliases');
 
     places.value = data ?? [];
     writeCache(places.value);
@@ -74,7 +72,7 @@ export function usePlaces() {
   }
 
   // origin and destination of a trip are cities or towns; landmarks are pickup details
-  const cities = computed(() => capitalFirst(places.value.filter(place => place.kind !== 'landmark'), place => place.slug));
+  const cities = computed(() => places.value.filter(place => place.kind !== 'landmark'));
   const landmarks = computed(() => places.value.filter(place => place.kind === 'landmark'));
 
   function bySlug(slug: string | null | undefined) {
