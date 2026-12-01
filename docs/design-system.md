@@ -70,8 +70,9 @@ neutrals. Tokens live in `main.css`, light values in `:root`, dark ones in `.dar
 
 Light and dark. `<html>` gets the class `dark` from a script in `<head>` (`utils/theme.ts`) before
 the first paint, so the page never flashes. The rule: the choice made with the switch (kept in
-`localStorage`) wins; without a choice the theme is dark when the system asks for it or when it is
-night in Luanda (18:00 to 06:00). The switch is `AppThemeMenu`: in the header from `lg`, in the phone
+`localStorage`) wins; without a choice the theme follows the clock in Luanda, dark from 18:00 to
+06:00. The theme of the system is not asked: a device that is always dark would never see the day
+scenes, and "Escuro" in the switch covers those who want dark all day. The switch is `AppThemeMenu`: in the header from `lg`, in the phone
 menu, and in the footer.
 
 - The server does not know the theme: its HTML is the same for everyone. A template never branches

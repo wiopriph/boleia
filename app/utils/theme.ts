@@ -22,13 +22,14 @@ function isLuandaNight(date: Date) {
   return hour >= NIGHT_STARTS_AT || hour < NIGHT_ENDS_AT;
 }
 
-// a choice made with the switch always wins; "auto" is dark when the system asks for it or it is night in Luanda
-export function resolveIsDark(preference: ThemePreference, isSystemDark: boolean, date: Date) {
+// A choice made with the switch always wins. "auto" follows the clock in Luanda alone: with the
+// system theme in the rule, a device that is always dark never saw the day.
+export function resolveIsDark(preference: ThemePreference, date: Date) {
   if (preference !== 'auto') {
     return preference === 'dark';
   }
 
-  return isSystemDark || isLuandaNight(date);
+  return isLuandaNight(date);
 }
 
 export function readThemePreference(): ThemePreference {
@@ -55,4 +56,4 @@ export function storeThemePreference(preference: ThemePreference) {
 
 // The same rule as resolveIsDark, run in <head> before the first paint: the server does not know
 // the choice, so without it every dark visit would start with a white page.
-export const THEME_HEAD_SCRIPT = `(function(){var stored=null;try{stored=localStorage.getItem('${THEME_STORAGE_KEY}')}catch(error){}var hour=(new Date().getUTCHours()+${LUANDA_UTC_OFFSET})%24;var isDark=stored==='dark'||(stored!=='light'&&(matchMedia('(prefers-color-scheme: dark)').matches||hour>=${NIGHT_STARTS_AT}||hour<${NIGHT_ENDS_AT}));document.documentElement.classList.toggle('dark',isDark);function paintBar(){var meta=document.querySelector('meta[name="theme-color"]');if(meta){meta.setAttribute('content',isDark?'${THEME_COLORS.dark}':'${THEME_COLORS.light}')}}paintBar();document.addEventListener('DOMContentLoaded',paintBar)})()`;
+export const THEME_HEAD_SCRIPT = `(function(){var stored=null;try{stored=localStorage.getItem('${THEME_STORAGE_KEY}')}catch(error){}var hour=(new Date().getUTCHours()+${LUANDA_UTC_OFFSET})%24;var isDark=stored==='dark'||(stored!=='light'&&(hour>=${NIGHT_STARTS_AT}||hour<${NIGHT_ENDS_AT}));document.documentElement.classList.toggle('dark',isDark);function paintBar(){var meta=document.querySelector('meta[name="theme-color"]');if(meta){meta.setAttribute('content',isDark?'${THEME_COLORS.dark}':'${THEME_COLORS.light}')}}paintBar();document.addEventListener('DOMContentLoaded',paintBar)})()`;
